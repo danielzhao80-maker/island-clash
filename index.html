@@ -666,7 +666,7 @@ function rebirthBlock() {
   if (th() < MAX_TH || rank() < MAX_TH) return `🔁 Get your Town Hall to level ${MAX_TH} and 🎖️ rank ${MAX_TH} first.`;
   return null;
 }
-const REBIRTH_KEEP = ["resets", "growthPts", "growth", "prestige", "trophies", "wins", "codes", "codesReset", "owner", "ownerUsed", "admin", "adminUsed", "adminDay", "infinite", "infTroops", "infPets", "allPetsInf",
+const REBIRTH_KEEP = ["resets", "growthPts", "growth", "prestige", "trophies", "wins", "codes", "codesReset", "owner", "ownerUsed", "ownerFromGrant", "admin", "adminUsed", "adminDay", "infinite", "infTroops", "infPets", "allPetsInf",
   "pets", "golems", "rebirths", "bestTh", "met", "raidsWon", "raidsLost", "noRaids", "gateN", "gateEvery", "dealShift", "deals", "trades"];
 function doRebirth(force) {   // force: the owner skips the Town Hall 10 / rank 10 rule
   const why = rebirthBlock(); if (why && !(force && !battle)) return why;
@@ -1913,7 +1913,7 @@ function renderAdmin(owner) {
 // 👑 The Owner button is stricter: it only shows during the VISIT where the owner code was typed and the panel
 // used — reload the game and it's gone again (so nobody else using this computer sees it). Owner powers stay on.
 let ownerVisit = false;
-function refreshPanelButtons() { $("btnAdmin").style.display = isAdmin() && !isOwner() && S.adminUsed ? "inline-block" : "none"; $("btnOwner").style.display = isOwner() && S.ownerUsed && ownerVisit ? "inline-block" : "none"; }
+function refreshPanelButtons() { $("btnAdmin").style.display = isAdmin() && !isOwner() && S.adminUsed ? "inline-block" : "none"; $("btnOwner").style.display = isOwner() && S.ownerUsed && (ownerVisit || S.ownerFromGrant) ? "inline-block" : "none"; }   // (👑 given by the owner in the arcade: always shown)
 function openAdmin(owner) { hideInfo(); $("admMsg").textContent = ""; renderAdmin(owner); openPanel("adminPanel"); }
 function hostOnline() {
   if (!hasArmy()) return onlineMsg("Train some troops first (🛡️ Army) — you need an army to fight!");
