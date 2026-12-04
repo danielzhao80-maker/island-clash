@@ -71,7 +71,7 @@ function getEl(id) {
   if (!_els[id]) _els[id] = (id === 'game' || id === 'game3d' || id === 'minimap') ? mkCanvas(id) : mkEl(id);
   return _els[id];
 }
-const store={};
+const store={ island_clash_event_force: 'off' };   // (tests run with no event on, whatever the date — the event tests switch one on)
 const sandbox = {
   console,
   document: new Proxy(function(){}, { ...anyHandler, get(t,k){
@@ -1117,7 +1117,7 @@ q(`renderTree(); renderAdmin(true);`);
 check(/Seed of Growth/.test(q(`document.getElementById('treeBody').innerHTML`)) && /Growth Tree —/.test(q(`document.getElementById('admBody').innerHTML`)), 'the 🌳 Tree panel and the owner buttons');
 
 // ---- 🎃 🎄 events ----
-reset({ army: { warrior: 5 } });
+reset({ army: { warrior: 5 } }); q(`localStorage.removeItem('island_clash_event_force');`);   // (by the date)
 check(q(`eventNow(new Date(2026, 9, 15)) && eventNow(new Date(2026, 9, 15)).id`) === 'halloween' && q(`eventNow(new Date(2026, 11, 20)).id`) === 'christmas' && q(`eventNow(new Date(2027, 0, 5)).id`) === 'christmas' && q(`eventNow(new Date(2026, 6, 1))`) === null, '📅 Halloween 1 Oct – 7 Nov, Christmas 1 Dec – 7 Jan (like Monster Attack!)');
 q(`localStorage.setItem('monster_attack_event_force', 'halloween');`);
 check(q('eventNow().id') === 'halloween', "the arcade's /halloween/ link switches it on here too");
@@ -1148,7 +1148,7 @@ check(/\+100/.test(q(`panelAction('evcur', 'christmas', true)`)) && q('S.present
 check(/off/.test(q(`panelAction('event', 'off', true)`)) && q('eventNow()') === null && q('genIsland(5).theme') !== 'spooky', 'owner: events off');
 q(`renderTop();`);
 check(q(`document.getElementById('btnEvent').style.display`) === 'none', 'no event: no event button');
-q(`localStorage.removeItem('island_clash_event_force'); localStorage.removeItem('monster_attack_event_force'); S.pets = [];`);
+q(`localStorage.setItem('island_clash_event_force', 'off'); localStorage.removeItem('monster_attack_event_force'); S.pets = [];`);
 
 // ---- 🎃 🎄 more event stuff ----
 reset({ army: {} }); q(`localStorage.setItem('island_clash_event_force', 'halloween'); S.candy = 200;`);
@@ -1180,7 +1180,7 @@ check(/NEW BADGE: 🎃 Pumpkin Smasher/.test(q(`document.getElementById('resText
 q(`battle = null; hidePanels(); renderEvent(); renderInfo();`);
 check(/Trick or Treat/.test(q(`document.getElementById('evBody').innerHTML`)) && /Pumpkin Smasher/.test(q(`document.getElementById('infoBody').innerHTML`)), 'the event panel and 📊 My Island show it');
 check(q(`(function(){ S.owner = true; var g = 0; S.buildings.push({ type: 'gate', lvl: 1, x: 12, y: 12 }); S.army = { warrior: 1 }; startBattle(genIsland(2)); battle.waves = []; battleStep(); var ev = battle.troops.filter(function(t){ return T[t.kind].event; }).length; endBattle(true); battle = null; hidePanels(); return ev; })()`) === 0, '⛩️ the Summoning Gate summons normal troops only');
-q(`localStorage.removeItem('island_clash_event_force'); S.revenge = null;`);
+q(`localStorage.setItem('island_clash_event_force', 'off'); S.revenge = null;`);
 
 // ---- 🏅 titles (20, 5 secret) ----
 reset({ army: { warrior: 3 } });
