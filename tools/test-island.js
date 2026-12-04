@@ -1263,6 +1263,15 @@ check(q(`panelAction('tower', 'flame', false)`) === '👑 Owner only.', 'admins 
 q(`renderAdmin(true);`);
 check(/ALL towers/.test(q(`document.getElementById('admBody').innerHTML`)) && /Dragon Statue/.test(q(`document.getElementById('admBody').innerHTML`)), 'the owner panel lists every tower');
 
+// ---- 🏗️ the Builder's Castle (the Builder secret from REBUILD) ----
+reset({ gold: 99999, stone: 99999, wood: 99999 }); q(`localStorage.removeItem('daniels-arcade-v1');`);
+check(q(`limitOf('buildercastle', 1)`) === 0, "🏰 no Builder's Castle without the Builder secret");
+q(`localStorage.setItem('daniels-arcade-v1', JSON.stringify({ builderSecret: true }));`);
+check(q(`limitOf('buildercastle', 1)`) === 1 && q(`BUILD_ORDER.indexOf('buildercastle')`) >= 0, "…with it (found in REBUILD): one, at any Town Hall");
+q(`(function () { for (var y = 0; y < GRID; y++) for (var x = 0; x < GRID; x++) if (!S.buildings.some(function (b) { return b.type === 'buildercastle'; })) { var e = placeBuilding('buildercastle', x, y); } })();`);
+check(q(`countOf('buildercastle')`) === 1 && q(`B.buildercastle.def.dmg`) > q(`B.dragonstatue.def.dmg`), "…build it: a strong fortress tower");
+q(`localStorage.removeItem('daniels-arcade-v1');`);
+
 // ---- drawing ----
 q(`for (var i = 0; i < 3; i++) frame(performance.now() + i * 16);`);
 check(true, 'the island and a battle draw without errors');

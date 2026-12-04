@@ -157,6 +157,8 @@ const B = {
   // 🎃 🎄 Event towers: buy the permit in the event shop and you can build 2, for good.
   pumpkin:  { name: "Pumpkin Cannon",       emoji: "🎃", hp: 420, event: "halloween", base: { gold: 1500, stone: 900 }, def: { range: 4.5, dmg: 30, rate: 55, splash: 1.4, burn: 20, col: "#e67e22" }, desc: "🎃 Halloween — fires flaming pumpkins: big splash that BURNS." },
   xmastree: { name: "Christmas Tree Tower", emoji: "🎄", hp: 420, event: "christmas", base: { gold: 1500, stone: 900 }, def: { range: 5, dmg: 22, rate: 35, chain: 3, slow: true, col: "#e74c3c" }, desc: "🎄 Christmas — shoots ornaments that bounce to 3 more troops and SLOW them." },
+  // 🏗️ THE BUILDER SECRET (found in REBUILD — see ArcadeShop.unlockBuilder): your own 🏰 Builder's Castle, one per island.
+  buildercastle: { name: "Builder's Castle", emoji: "🏰", hp: 1500, builder: true, base: { gold: 3000, stone: 3000, wood: 1500 }, def: { range: 5.5, dmg: 45, rate: 45, splash: 1.5, multi: 2, col: "#f1c40f" }, desc: "🏗️ BUILDER SECRET — a real fortress: hurls huge stones at 2 troops at once, with a big splash." },
   // ⛩️ OWNER ONLY: summons 5 of every troop at the start of a battle and every 10 s after (up to 100 at a time).
   // In your attacks they cross the bridge and go for the enemy's TOWERS; in raids they fight the raiders.
   gate: { name: "Summoning Gate", emoji: "⛩️", hp: 2000, ownerOnly: true, summon: true, base: { gold: 5000, stone: 5000 }, desc: "👑 OWNER ONLY — summons 5 of EVERY troop at the start of each battle and every 10 s after. They charge over the bridge and smash the enemy's towers (in raids, they fight the raiders)." },
@@ -309,9 +311,11 @@ function towerStats(b) {
   if (hasPerk(b, "bigblast")) splash += 0.7;
   return { range, rate, dmg, splash, poison: D.poison || 0, spawn: D.spawn || null, multi: D.multi || 0, push: D.push || 0, stun: D.stun || 0, all: !!D.all, burn: D.burn || 0, slow: !!D.slow, chain: Math.max(D.chain || 0, hasPerk(b, "chain") ? 2 : 0), col: D.col };
 }
-const BUILD_ORDER = ["goldmine", "lumbermill", "quarry", "storage", "barracks", "archer", "cannon", "wizard", "boomerang", "poison", "beehive", "dojo", "dragonstatue", "wall", "flame", "frost", "tesla", "meteor", "crystal", "trident", "ufo", "sun", "rainbow", "blackhole", "pumpkin", "xmastree", "gate"];
+const BUILD_ORDER = ["goldmine", "lumbermill", "quarry", "storage", "barracks", "archer", "cannon", "wizard", "boomerang", "poison", "beehive", "dojo", "dragonstatue", "wall", "flame", "frost", "tesla", "meteor", "crystal", "trident", "ufo", "sun", "rainbow", "blackhole", "pumpkin", "xmastree", "buildercastle", "gate"];
 // p: the island's Prestige (yours if left out) — prestige towers need it
+const builderOn = () => { try { return window.ArcadeShop && ArcadeShop.builderSecret ? ArcadeShop.builderSecret() : !!JSON.parse(localStorage.getItem("daniels-arcade-v1") || "{}").builderSecret; } catch (e) { return false; } };
 function limitOf(type, th, p) {
+  if (B[type] && B[type].builder) return builderOn() ? 1 : 0;   // 🏰 the Builder secret
   if (B[type] && B[type].event) return typeof S === "object" && S && (S.eventTowers || []).includes(type) ? 2 : 0;   // 🎃 🎄 (with the permit)
   if (B[type] && B[type].ownerOnly) return typeof S === "object" && S && S.owner ? Infinity : 0;   // ⛩️ the owner can place as many as they like
   if (B[type] && B[type].th) return th >= Math.min(B[type].th + 2, MAX_TH) ? 2 : th >= B[type].th ? 1 : 0;   // 🏯 the Town Hall towers (2 at the top Town Hall)
@@ -1980,7 +1984,7 @@ function renderBuild() {
     const b = B[type], lim = limitOf(type, th()), have = countOf(type), c = costOf(type, 1);
     const ok = have < lim && canPay(c);
     return `<div class="card"><div class="e">${b.emoji}</div><div class="n">${b.name}</div><div class="d">${b.desc}</div>
-      <div class="c">${costText(c)}<br>${have}/${lim === Infinity ? "∞" : lim}${lim === 0 ? (b.ownerOnly ? " (👑 owner only)" : b.prestige ? ` (🌟 Prestige ${b.prestige})` : " (bigger Town Hall)") : ""}</div>
+      <div class="c">${costText(c)}<br>${have}/${lim === Infinity ? "∞" : lim}${lim === 0 ? (b.ownerOnly ? " (👑 owner only)" : b.builder ? " (🏗️ a secret in REBUILD)" : b.prestige ? ` (🌟 Prestige ${b.prestige})` : " (bigger Town Hall)") : ""}</div>
       <button class="small" data-place="${type}" ${ok ? "" : "disabled"}>Place</button></div>`;
   }).join("");
   // ⬆️ every tower you own, with its upgrades to buy
