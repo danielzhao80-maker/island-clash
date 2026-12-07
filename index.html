@@ -2376,6 +2376,23 @@ function stamp(text, x, y, px, num) {
   }
   ctx.drawImage(c, x - c.cssW / 2, y - c.cssH / 2, c.cssW, c.cssH);
 }
+// 🌴 the three trees on the beach. One of them (PALM_BOT) is a 🤖 bot in disguise: tap it 10 times (Robert's bot hunt).
+function decoSpots(t) {
+  const [cx, cy] = toScreen(CENTER, CENTER), rr = landRadius(t) * tile;
+  return [[-1, -1], [1, 1], [-1, 1]].map((p) => { const a = Math.atan2(p[1], p[0]); return [cx + Math.cos(a) * (rr + tile * 0.4), cy + Math.sin(a) * (rr + tile * 0.4)]; });
+}
+const PALM_BOT = 1, PALM_TAPS = 10;
+let palmTaps = 0;
+function tapPalm(sx, sy) {   // → true if you tapped the bot tree
+  const [px, py] = decoSpots(th())[PALM_BOT];
+  if (Math.hypot(sx - px, sy - py) > tile * 0.55) return false;
+  palmTaps++;
+  if (palmTaps < PALM_TAPS) { if (palmTaps >= 5) toast("🌴 " + ["…bzzt?", "…*whirr*", "…beep?", "…BZZT!", "…*clank*"][palmTaps - 5]); return true; }
+  palmTaps = 0;
+  toast("🤖 That palm tree was a ROBOT — a Palm Bot, spying on your island!");
+  try { window.ArcadeShop && ArcadeShop.foundBot && ArcadeShop.foundBot("palmbot"); } catch (e) {}
+  return true;
+}
 function drawIsland(t, list, time, opts) {
   const W = innerWidth, H = innerHeight, TH_ = THEMES[(opts && opts.theme) || "tropical"] || THEMES.tropical;
   const sea = ctx.createLinearGradient(0, 0, 0, H); sea.addColorStop(0, TH_.sea[0]); sea.addColorStop(1, TH_.sea[1]);
@@ -2391,7 +2408,10 @@ function drawIsland(t, list, time, opts) {
     ctx.fillRect(ox + x * tile, oy + y * tile, tile + 0.5, tile + 0.5);
   }
   ctx.font = `${tile * 0.6}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (const p of [[-1, -1], [1, 1], [-1, 1]]) { const a = Math.atan2(p[1], p[0]); const [px, py] = [cx + Math.cos(a) * (rr + tile * 0.4), cy + Math.sin(a) * (rr + tile * 0.4)]; ctx.fillText(TH_.deco, px, py); }
+  decoSpots(t).forEach(([px, py], i) => {
+    const bot = opts && opts.home && i === PALM_BOT && palmTaps > 0;   // 🌴 the palm bot shakes when you tap it
+    ctx.fillText(TH_.deco, px + (bot ? Math.sin(time * 40) * Math.min(6, palmTaps) : 0), py);
+  });
   for (const b of list) {
     const [sx, sy] = toScreen(b.x, b.y), dead = opts && opts.battle && b.hp <= 0;
     ctx.globalAlpha = dead ? 0.35 : 1;
@@ -2573,6 +2593,7 @@ cv.addEventListener("click", (e) => {
     return;
   }
   if (battle) return;
+  if (!moving && !placing && tapPalm(e.clientX, e.clientY)) return;
   if (moving) {
     const err = moveBuilding(moving, x, y);
     if (err && !isLand(x, y)) { moving = null; toast("Move cancelled"); return; }

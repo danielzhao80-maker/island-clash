@@ -1272,6 +1272,14 @@ q(`(function () { for (var y = 0; y < GRID; y++) for (var x = 0; x < GRID; x++) 
 check(q(`countOf('buildercastle')`) === 1 && q(`B.buildercastle.def.dmg`) > q(`B.dragonstatue.def.dmg`), "…build it: a strong fortress tower");
 q(`localStorage.removeItem('daniels-arcade-v1');`);
 
+// ---- 🌴 the Palm Bot (Robert's bot hunt) ----
+q(`window.__bots = []; window.ArcadeShop = { foundBot: function (id) { __bots.push(id); return true; } }; battle = null; placing = null; moving = null; palmTaps = 0;`);
+q(`var __p = decoSpots(th())[PALM_BOT], __o = decoSpots(th())[0];`);
+check(q(`tapPalm(__o[0], __o[1])`) === false && q(`tapPalm(__p[0] + tile * 3, __p[1])`) === false, "🌴 the other trees are just trees");
+check(q(`for (var i = 0; i < 9; i++) tapPalm(__p[0], __p[1]); __bots.length`) === 0 && q('palmTaps') === 9, "…9 taps on the bot tree: it shakes and bzzts");
+check(q(`tapPalm(__p[0], __p[1]), __bots.join()`) === 'palmbot', "…the 10th: 🤖 it was a Palm Bot!");
+q(`delete window.ArcadeShop;`);
+
 // ---- drawing ----
 q(`for (var i = 0; i < 3; i++) frame(performance.now() + i * 16);`);
 check(true, 'the island and a battle draw without errors');
