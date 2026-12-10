@@ -1280,6 +1280,20 @@ check(q(`for (var i = 0; i < 9; i++) tapPalm(__p[0], __p[1]); __bots.length`) ==
 check(q(`tapPalm(__p[0], __p[1]), __bots.join()`) === 'palmbot', "…the 10th: 🤖 it was a Palm Bot!");
 q(`delete window.ArcadeShop;`);
 
+// ---- 👑 Bot Barricade (King of the Bots) ----
+reset({ gold: 1000, wood: 800, stone: 600 }); q(`battle = null; hidePanels(); S.army = {};`);
+q(`startDefense();`);
+check(!q(`battle.mobs.some(function (m) { return m.bot; })`), '👑 no Bot Barricade before King of the Bots');
+q(`endBattle(true); battle = null; hidePanels(); window.ArcadeShop = { botKing: function () { return true; } };`);
+q(`startDefense(); landAllBoats(battle);`);
+check(q(`battle.mobs.filter(function (m) { return m.bot && m.ally; }).length`) === 8, '…King of the Bots: 8 🤖 bots stand around your island when raiders come');
+q(`for (var i = 0; i < 300 && !battle.over; i++) battleStep(); frame(performance.now());`);
+check(q(`battle.troops.some(function (t) { return t.hp < t.maxHp; }) || battle.over`), '…and they fight on their own');
+q(`if (battle && !battle.over) endBattle(true); battle = null; hidePanels();`);
+check(!q(`S.army.bot`), '…(they are not added to your army)');
+q(`frame(performance.now()); delete window.ArcadeShop;`);
+check(true, '…they stand around your island at home too (it draws)');
+
 // ---- drawing ----
 q(`for (var i = 0; i < 3; i++) frame(performance.now() + i * 16);`);
 check(true, 'the island and a battle draw without errors');

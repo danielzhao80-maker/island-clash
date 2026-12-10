@@ -1292,6 +1292,19 @@ function allyDef(kind) {
   const t = T[kind];
   return { name: t.name, emoji: t.emoji, hp: t.hp, dmg: t.dmg, range: t.range, speed: t.speed, rate: t.rate, sight: 6, ring: "#dff9fb", big: kind === "giant" };
 }
+// 👑 BOT BARRICADE (King of the Bots — the Bot Invasion beaten in all 4 games): a ring of 🤖 bots stands around your
+// island. When raiders come, they fight on their own.
+const BOT_RING = 8;
+const botKingOn = () => { try { return !!(window.ArcadeShop && ArcadeShop.botKing && ArcadeShop.botKing()); } catch (e) { return false; } };
+const BOT_DEF = { name: "Barricade Bot", emoji: "🤖", hp: 600, dmg: 30, range: 2.5, speed: 1.2, rate: 30, sight: 9, ring: "#74b9ff" };
+function botRingSpots(t) {
+  const r = landRadius(t) + 0.4;
+  return Array.from({ length: BOT_RING }, (_, i) => { const a = (Math.PI * 2 * i) / BOT_RING; return [CENTER + Math.cos(a) * r, CENTER + Math.sin(a) * r]; });
+}
+function botBarricade(t) {
+  if (!botKingOn()) return [];
+  return botRingSpots(t).map(([x, y]) => ({ kind: "bot", def: Object.assign({}, BOT_DEF), ally: true, bot: true, summoned: true, x, y, homeX: x, homeY: y, hp: BOT_DEF.hp, maxHp: BOT_DEF.hp, dmg: BOT_DEF.dmg, cd: 0, steal: 0 }));
+}
 function deployDefender(kind, x, y) {
   const bt = battle; if (!bt || bt.over || !bt.opts.defense || !T[kind] || !(infTroops() || S.army[kind] > 0)) return false;
   if (Math.hypot(x - CENTER, y - CENTER) > landRadius(bt.island.th) + 1) return false;   // on your island (or its beach)
@@ -1313,6 +1326,7 @@ function startDefense(from) {
   battle.total = battle.blds.filter((b) => b.type !== "wall").length;
   battle.mobs = spawnMobs(battle.blds, isl.golems, isl.prestige, isl.pets);
   if (petsImmortal()) battle.mobs.forEach((m) => { if (m.pet) m.immortal = true; });   // ♾️ your pets can't die
+  battle.mobs.push(...botBarricade(isl.th));   // 👑 🤖
   battle.stolen = { gold: 0, wood: 0, stone: 0 }; battle.texts = [];
   const lv = (1 + 0.15 * (th() - 1)) * (1 - 0.08 * gLv("shield")), r0 = landRadius(isl.th) + 1.4;   // (🛡️ Raid Shield)
   if (from) {   // 😠 revenge: their island joins yours with a bridge and they march across it
@@ -2408,6 +2422,7 @@ function drawIsland(t, list, time, opts) {
     ctx.fillRect(ox + x * tile, oy + y * tile, tile + 0.5, tile + 0.5);
   }
   ctx.font = `${tile * 0.6}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (opts && opts.home && botKingOn()) for (const [bx, by] of botRingSpots(t)) { const [px, py] = toScreen(bx, by); ctx.fillText("🤖", px, py + Math.sin(time * 3 + bx) * 2); }   // 👑 the Bot Barricade
   decoSpots(t).forEach(([px, py], i) => {
     const bot = opts && opts.home && i === PALM_BOT && palmTaps > 0;   // 🌴 the palm bot shakes when you tap it
     ctx.fillText(TH_.deco, px + (bot ? Math.sin(time * 40) * Math.min(6, palmTaps) : 0), py);
