@@ -2,7 +2,7 @@
 // broke (no errors, no NaN, resources within storage, no overlapping / sunk buildings, limits kept, battles end).
 // Run: node tools/test-island-fuzz.js [rounds]
 const fs = require('fs'), vm = require('vm');
-const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+const html = require('./load-game')(require('path').join(__dirname, '..', 'index.html'));
 const code = [...html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n;\n');
 
 const anyHandler = {

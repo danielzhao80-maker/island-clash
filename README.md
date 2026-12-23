@@ -15,7 +15,8 @@
 - 🏗️ Build and upgrade your island: Town Hall, mines, towers and walls
 - ⚔️ Train troops and raid islands, or 🌐 battle a friend online
 - 🐾 Pets, ♻️ prestige, a 🌳 growth tree, 20 titles (5 secret) and a leaderboard
-- 🎃🎄 Halloween and Christmas events with event pets, towers and bosses
+- 🌠 Cosmic Warrior: 5 space challenges in the 🛒 Shop. Win them all for a badge and glowing armour for your troops
+- 🎉 Six events with their own pets, towers, troops and bosses: 🎃 Halloween, 🎄 Christmas, 💘 Valentine's, 🌸 Spring Fling, ☀️ Summer Solstice and 🍂 Autumn Harvest (each has its own file in `events/`)
 
 ## Play it on your computer
 

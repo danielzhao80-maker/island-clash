@@ -7,6 +7,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="arcade-shop.js"></script>
+<!-- one file for each event: its look, tower, troops, pets, spell, codes and daily present -->
+<script src="events/halloween.js"></script>
+<script src="events/christmas.js"></script>
+<script src="events/valentines.js"></script>
+<script src="events/spring-fling.js"></script>
+<script src="events/summer-solstice.js"></script>
+<script src="events/autumn-harvest.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; background: #0b3d5c; font-family: Nunito, system-ui, sans-serif; color: #fff; user-select: none; }
@@ -90,6 +97,7 @@
  <button id="btnPets" style="background:linear-gradient(180deg,#fab1a0,#e17055);box-shadow:0 4px 0 #8a3a24">🐾 Pets</button>
   <button id="btnTrade" style="background:linear-gradient(180deg,#ffeaa7,#e1b12c);box-shadow:0 4px 0 #8a6d00;color:#3d2c00">🤝 Trade</button>
   <button id="btnPrest" style="background:linear-gradient(180deg,#a29bfe,#6c5ce7);box-shadow:0 4px 0 #3c2f99">🌟 Prestige</button>
+  <button id="btnShop" style="background:linear-gradient(180deg,#8e7bff,#2b2f8f);box-shadow:0 4px 0 #14164d">🛒 Shop</button>
   <button id="btnRank" style="background:linear-gradient(180deg,#f9ca24,#d35400);box-shadow:0 4px 0 #7a3a00">🎖️ Rank Up</button>
 </div>
 <div id="battlebar" class="bar" style="bottom:14px"></div>
@@ -122,6 +130,7 @@
   <div class="row"><button class="small" id="boardT">🏆 Most trophies</button><button class="small" id="boardR">🔁 Most rebirths</button></div>
   <div class="sub" id="boardSub"></div><div id="boardBody"></div></div>
 <div class="panel" id="prestPanel"><button class="close" data-close>✕</button><h2>🌟 Prestige</h2><div id="prestBody"></div></div>
+<div class="panel" id="shopPanel"><button class="close" data-close>✕</button><h2>🛒 Shop</h2><div id="shopBody"></div></div>
 <div class="panel" id="rankPanel"><button class="close" data-close>✕</button><h2>🎖️ Rank Up</h2><div id="rankBody"></div></div>
 <div class="panel" id="resultPanel"><h2 id="resTitle"></h2><div class="sub" id="resText" style="font-size:1rem"></div><div class="row"><button id="resOk">Back to my island</button></div></div>
 
@@ -137,6 +146,9 @@ const MAX_TH = 10, OFFLINE_CAP_S = 8 * 3600;
 
 // ---- buildings ---------------------------------------------------------------------------------
 // base: cost of level 1 (each level ×1.8). hp at level 1 (+50% a level). per-TH limits in limitOf().
+// 🎃 🎄 💘 🌸 ☀️ 🍂 The events' own files (events/*.js). evAll("TOWERS") = every event's towers in one list, and so on.
+const EVENT_FILES = window.IC_EVENT_FILES || {}, EVENT_IDS = ["halloween", "christmas", "valentine", "spring", "summer", "harvest"];
+const evAll = (k) => Object.assign({}, ...EVENT_IDS.map((id) => (EVENT_FILES[id] || {})[k] || {}));
 const B = {
   townhall:   { name: "Town Hall",    emoji: "🏰", hp: 900, base: { gold: 400, wood: 400, stone: 250 }, desc: "The heart of your island. Upgrade it to unlock levels, land and more buildings." },
   goldmine:   { name: "Gold Mine",    emoji: "⛏️", hp: 260, base: { wood: 60 },                 makes: "gold",  desc: "Digs up gold." },
@@ -155,8 +167,7 @@ const B = {
   dojo:      { name: "Ninja Dojo",      emoji: "🏯", hp: 360, th: 9,  base: { gold: 1200, stone: 700 }, def: { range: 4.5, dmg: 9,  rate: 12, multi: 2, col: "#dcdde1" }, desc: "Ninjas throw shurikens super fast at 2 troops at once." },
   dragonstatue: { name: "Dragon Statue", emoji: "🐲", hp: 420, th: 10, base: { gold: 1500, stone: 900 }, def: { range: 3.5, dmg: 26, rate: 50, splash: 1.8, burn: 30, col: "#e84118" }, desc: "Breathes a huge blast of fire that BURNS every troop in it." },
   // 🎃 🎄 Event towers: buy the permit in the event shop and you can build 2, for good.
-  pumpkin:  { name: "Pumpkin Cannon",       emoji: "🎃", hp: 420, event: "halloween", base: { gold: 1500, stone: 900 }, def: { range: 4.5, dmg: 30, rate: 55, splash: 1.4, burn: 20, col: "#e67e22" }, desc: "🎃 Halloween — fires flaming pumpkins: big splash that BURNS." },
-  xmastree: { name: "Christmas Tree Tower", emoji: "🎄", hp: 420, event: "christmas", base: { gold: 1500, stone: 900 }, def: { range: 5, dmg: 22, rate: 35, chain: 3, slow: true, col: "#e74c3c" }, desc: "🎄 Christmas — shoots ornaments that bounce to 3 more troops and SLOW them." },
+  ...evAll("TOWERS"),
   // 🏗️ THE BUILDER SECRET (found in REBUILD — see ArcadeShop.unlockBuilder): your own 🏰 Builder's Castle, one per island.
   buildercastle: { name: "Builder's Castle", emoji: "🏰", hp: 1500, builder: true, base: { gold: 3000, stone: 3000, wood: 1500 }, def: { range: 5.5, dmg: 45, rate: 45, splash: 1.5, multi: 2, col: "#f1c40f" }, desc: "🏗️ BUILDER SECRET — a real fortress: hurls huge stones at 2 troops at once, with a big splash." },
   // ⛩️ OWNER ONLY: summons 5 of every troop at the start of a battle and every 10 s after (up to 100 at a time).
@@ -218,35 +229,24 @@ const RESET_POINTS = 20;
 // an event shop (event pets and an event tower — yours for good), a boss island and event codes.
 // Which event: the owner's switch (island_clash_event_force), then the arcade's event links
 // (monster_attack_event_force: /halloween/, /christmas/), then the date.
-const EVENTS = {
-  halloween: { id: "halloween", name: "Halloween", emoji: "🎃", cur: "candy", curEmoji: "🍬", curName: "Candy", theme: "spooky", fall: ["🦇", "🍂", "🦇", "👻"],
-               on: (d) => d.getMonth() === 9 || (d.getMonth() === 10 && d.getDate() <= 7), boss: "🎃 Pumpkin King's Haunted Isle", tower: "pumpkin", pets: ["jack", "zombie", "spider"] },
-  christmas: { id: "christmas", name: "Christmas", emoji: "🎄", cur: "presents", curEmoji: "🎁", curName: "Presents", theme: "snowy", fall: ["❄️", "❄️", "❄️", "⛄"],
-               on: (d) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 7), boss: "🎅 Santa's Frost Fortress", tower: "xmastree", pets: ["snowman", "reindeer", "elf"] },
-};
-const EVENT_PET_COST = { jack: 40, zombie: 30, spider: 25, snowman: 40, reindeer: 30, elf: 25 };
+// Each event lives in its own file: events/*.js. (In this order: when two are on at once, the first one wins — see EVENT_PICK.)
+const EVENTS = {}; for (const id of EVENT_IDS) if (EVENT_FILES[id]) EVENTS[id] = EVENT_FILES[id];
+const evMap = (k) => Object.fromEntries(Object.values(EVENTS).map((e) => [e.id, e[k]]));
+const EVENT_SPELL = evMap("spell");
+const EVENT_PET_COST = evAll("petCost");
 const EVENT_TOWER_COST = 100, EVENT_PACK_COST = 20;
-const EVENT_TROOP_COST = { witch: 15, bomber: 12, santa: 15, snowgolem: 12 };   // for 5
-const EVENT_TROOPS = { halloween: ["witch", "bomber"], christmas: ["santa", "snowgolem"] };
+const EVENT_TROOP_COST = evAll("troopCost");   // for 5
+const EVENT_TROOPS = evMap("troops");
 // 🏅 Badges for beating the boss island: 3 wins, then 10.
-const EVENT_BADGES = { halloween: [[3, "🎃 Pumpkin Smasher"], [10, "👑 Pumpkin King Slayer"]], christmas: [[3, "🎄 Santa's Helper"], [10, "🎅 Christmas Hero"]] };
+const EVENT_BADGES = evMap("badges");
 const badgesOf = () => Object.entries(EVENT_BADGES).flatMap(([id, list]) => list.filter(([n]) => ((S.bossWins || {})[id] || 0) >= n).map(([, b]) => b));
 // 🎁 Once a day: 🚪 Trick or Treat at Halloween, 📅 the Advent Calendar at Christmas (each December door is bigger).
 const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 function claimDaily(d) {
   const ev = eventNow(d); if (!ev) return "No event is on right now.";
   d = d || new Date(); const day = localDay(d);   // (YOUR date, not the UTC one — a new door at your midnight)
-  if (S.evDaily === day) return `${ev.emoji} Come back tomorrow for another ${ev.id === "halloween" ? "trick or treat" : "door"}!`;
-  S.evDaily = day; let msg;
-  if (ev.id === "halloween") {
-    if (Math.random() < 0.25) { S.candy = evCur(ev) + 3; msg = "👻 TRICK! BOO! … ok, here's 🍬 3 anyway."; }
-    else { const c = 10 + Math.floor(Math.random() * 16), g = Math.min(1000 + 300 * th(), capOf() - S.gold); S.candy = evCur(ev) + c; S.gold += Math.max(0, g); msg = `🍬 TREAT! +${c} candy and 🪙 ${Math.max(0, g).toLocaleString()}`; }
-  } else {
-    const dec = d.getMonth() === 11, n = d.getDate();
-    if (dec && n === 25) { S.presents = evCur(ev) + 100; S.army.snowgolem = (S.army.snowgolem || 0) + 3; msg = "🎅 MERRY CHRISTMAS! 🎁 +100 presents and 3 ⛄ Snow Golems!"; }
-    else if (dec && n <= 24) { S.presents = evCur(ev) + 5 + n; msg = `📅 Door ${n}: 🎁 +${5 + n} presents`; }
-    else { S.presents = evCur(ev) + 10; msg = "📅 🎁 +10 presents"; }
-  }
+  if (S.evDaily === day) return `${ev.emoji} Come back tomorrow for another ${ev.dailyAgain}!`;
+  S.evDaily = day; const msg = ev.daily(d);
   save(); return msg;
 }
 // Your island's look: the event's (🎃 🎄) while one is on, else your newest Prestige map, else tropical.
@@ -258,8 +258,17 @@ function eventNow(d) {
     if (f && EVENTS[f]) return EVENTS[f];
     if (f === "auto") break;
   }
-  d = d || new Date();
-  return Object.values(EVENTS).find((e) => e.on(d)) || null;
+  const on = eventsOn(d); let pick = null; try { pick = localStorage.getItem(EVENT_PICK); } catch (e) {}
+  return on.find((e) => e.id === pick) || on[0] || null;
+}
+// 🎃 🍂 Halloween and Autumn Harvest are both on from 1 October to 7 November: this switch (the whole arcade shares it) picks one.
+const EVENT_PICK = "monster_attack_event_pick";
+const eventsOn = (d) => Object.values(EVENTS).filter((e) => e.on(d || new Date()));
+function eventForced() { try { const f = localStorage.getItem("island_clash_event_force") || localStorage.getItem("monster_attack_event_force"); return !!f && f !== "auto"; } catch (e) { return false; } }
+function switchEvent(d) {
+  const now = eventNow(d), o = eventsOn(d).find((e) => e !== now); if (!o || eventForced()) return "";
+  try { localStorage.setItem(EVENT_PICK, o.id); } catch (e) {}
+  homeMobsKey = ""; return `${o.emoji} ${o.name} is on!`;
 }
 const evCur = (ev) => Math.max(0, Math.floor((typeof S === "object" && S && S[ev.cur]) || 0));
 function addEventCur(n, why) {   // 🍬 / 🎁 for the event that's on (nothing when none is)
@@ -311,7 +320,7 @@ function towerStats(b) {
   if (hasPerk(b, "bigblast")) splash += 0.7;
   return { range, rate, dmg, splash, poison: D.poison || 0, spawn: D.spawn || null, multi: D.multi || 0, push: D.push || 0, stun: D.stun || 0, all: !!D.all, burn: D.burn || 0, slow: !!D.slow, chain: Math.max(D.chain || 0, hasPerk(b, "chain") ? 2 : 0), col: D.col };
 }
-const BUILD_ORDER = ["goldmine", "lumbermill", "quarry", "storage", "barracks", "archer", "cannon", "wizard", "boomerang", "poison", "beehive", "dojo", "dragonstatue", "wall", "flame", "frost", "tesla", "meteor", "crystal", "trident", "ufo", "sun", "rainbow", "blackhole", "pumpkin", "xmastree", "buildercastle", "gate"];
+const BUILD_ORDER = ["goldmine", "lumbermill", "quarry", "storage", "barracks", "archer", "cannon", "wizard", "boomerang", "poison", "beehive", "dojo", "dragonstatue", "wall", "flame", "frost", "tesla", "meteor", "crystal", "trident", "ufo", "sun", "rainbow", "blackhole", ...Object.keys(evAll("TOWERS")), "buildercastle", "gate"];
 // p: the island's Prestige (yours if left out) — prestige towers need it
 const builderOn = () => { try { return window.ArcadeShop && ArcadeShop.builderSecret ? ArcadeShop.builderSecret() : !!JSON.parse(localStorage.getItem("daniels-arcade-v1") || "{}").builderSecret; } catch (e) { return false; } };
 function limitOf(type, th, p) {
@@ -345,10 +354,7 @@ const T = {
   giant:   { name: "Giant",   emoji: "🗿", cost: 120, house: 5, hp: 420, dmg: 16, range: 0.8, speed: 0.8, rate: 40, unlock: 3, targets: "def", desc: "Huge HP. Goes for defences first." },
   mage:    { name: "Mage",    emoji: "🧙", cost: 150, house: 4, hp: 60,  dmg: 22, range: 2.6, speed: 1.2, rate: 45, unlock: 5, splash: 1.1, desc: "Blasts several buildings at once." },
   // 🎃 🎄 event troops: bought in the event shop (5 at a time) — they can't be trained with gold
-  witch:     { name: "Witch",          emoji: "🧙‍♀️", cost: 0, house: 3, hp: 110, dmg: 26, range: 3,   speed: 1.3, rate: 40, unlock: 1, splash: 1.3, event: "halloween", desc: "🎃 Halloween — hexes whole groups of buildings from range." },
-  bomber:    { name: "Pumpkin Bomber", emoji: "🎃", cost: 0, house: 2, hp: 90,  dmg: 160, range: 0.7, speed: 1.8, rate: 20, unlock: 1, targets: "def", boom: 1.8, event: "halloween", desc: "🎃 Halloween — runs at a defence and EXPLODES (big splash, once)." },
-  santa:     { name: "Santa",          emoji: "🎅", cost: 0, house: 4, hp: 300, dmg: 18, range: 2.6, speed: 1.1, rate: 40, unlock: 1, heal: 0.08, event: "christmas", desc: "🎄 Christmas — throws presents, and every throw HEALS your troops around him." },
-  snowgolem: { name: "Snow Golem",     emoji: "⛄", cost: 0, house: 4, hp: 650, dmg: 14, range: 0.8, speed: 0.8, rate: 40, unlock: 1, targets: "def", event: "christmas", desc: "🎄 Christmas — a huge snowy tank that goes for the defences." },
+  ...evAll("TROOPS"),
 };
 
 // ---- 🐺 defending mobs: every Barracks on an island sends out 1 + its level (max 6) when it is attacked —
@@ -372,12 +378,7 @@ const MOB = {
   rhino:    { name: "Rhino",     emoji: "🦏", hp: 520, dmg: 20, range: 0.8, speed: 1.4, rate: 45, sight: 5,   ring: "#95afc0", big: true, charge: 4, push: 1.2, desc: "STAMPEDE: a 4× first hit that sends troops flying. (Barracks Lv 8)" },
   tiger:    { name: "Tiger",     emoji: "🐅", hp: 260, dmg: 20, range: 0.7, speed: 2.4, rate: 22, sight: 6,   ring: "#f0932b", charge: 2, desc: "Super fast and attacks very quickly, with a 2× pounce. (Barracks Lv 9)" },
   owl:      { name: "Owl",       emoji: "🦉", hp: 160, dmg: 16, range: 2.5, speed: 2.2, rate: 30, sight: 7,   ring: "#a0522d", flying: true, slow: 0.5, desc: "FLIES and swoops from range — troops it hits are slowed. (Barracks Lv 10)" },
-  jack:     { name: "Jack-o'-Lantern", emoji: "🎃", hp: 300, dmg: 20, range: 0.8, speed: 1.4, rate: 40, sight: 5,   ring: "#e67e22", burn: 25, splash: 0.8, event: "halloween", desc: "🎃 Halloween — a fiery pumpkin: BURNS the troops around it." },
-  zombie:   { name: "Zombie",          emoji: "🧟", hp: 500, dmg: 16, range: 0.7, speed: 0.9, rate: 45, sight: 4.5, ring: "#6ab04c", poison: 25, event: "halloween", desc: "🎃 Halloween — slow but tough, and its bite POISONS." },
-  spider:   { name: "Giant Spider",    emoji: "🕷️", hp: 220, dmg: 14, range: 0.7, speed: 2.2, rate: 25, sight: 5.5, ring: "#2d3436", slow: 0.5, event: "halloween", desc: "🎃 Halloween — fast, and its webs SLOW your troops." },
-  snowman:  { name: "Snowman",         emoji: "☃️", hp: 450, dmg: 18, range: 2.5, speed: 0.9, rate: 40, sight: 5.5, ring: "#dfe6e9", slow: 0.5, event: "christmas", desc: "🎄 Christmas — throws snowballs from range that SLOW troops." },
-  reindeer: { name: "Reindeer",        emoji: "🦌", hp: 350, dmg: 22, range: 0.8, speed: 2.4, rate: 35, sight: 5.5, ring: "#a0522d", charge: 3, event: "christmas", desc: "🎄 Christmas — super fast, with a 3× antler CHARGE." },
-  elf:      { name: "Elf",             emoji: "🧝", hp: 180, dmg: 12, range: 2.8, speed: 2.0, rate: 20, sight: 6,   ring: "#27ae60", event: "christmas", desc: "🎄 Christmas — a quick little archer that shoots very fast." },
+  ...evAll("PETS"),
   salamander: { name: "Lava Salamander", emoji: "🦎", hp: 150,  dmg: 12, range: 0.7, speed: 1.6, rate: 30, sight: 5,   ring: "#e84118", burn: 30, prestige: 1, desc: "🌟 Prestige 1 — BURN: sets your troop on fire." },
   mammoth:    { name: "Mammoth",         emoji: "🦣", hp: 700,  dmg: 26, range: 0.9, speed: 0.8, rate: 55, sight: 4.5, ring: "#b2bec3", big: true, push: 1.0, stun: 45, prestige: 2, desc: "🌟 Prestige 2 — huge: its tusks knock troops back and out." },
   bat:        { name: "Storm Bat",       emoji: "🦇", hp: 70,   dmg: 10, range: 0.6, speed: 2.8, rate: 16, sight: 6,   ring: "#6c5ce7", flying: true, stun: 20, prestige: 3, desc: "🌟 Prestige 3 — FLIES and shocks: only archers and mages can hit it." },
@@ -420,7 +421,7 @@ const infPets = () => !!S.infPets;
 const allPetsInf = () => !!S.allPetsInf;
 function myPets() {
   if (!allPetsInf()) return (S.pets || []).slice();
-  const kinds = petKinds().concat(Object.keys(MOB).filter((k) => MOB[k].event)), out = []; for (let i = 0; i < PET_FIGHT_MAX; i++) out.push(kinds[i % kinds.length]); return out;
+  const kinds = petKinds().concat(Object.keys(MOB).filter((k) => MOB[k].event && !MOB[k].bossMob)), out = []; for (let i = 0; i < PET_FIGHT_MAX; i++) out.push(kinds[i % kinds.length]); return out;
 }
 // ♾️ With Infinite pets (or ∞ of ALL pets) on, your pets can't die in your battles.
 const petsImmortal = () => !!(S.infPets || S.allPetsInf);
@@ -478,8 +479,7 @@ const AB = {
   rage:      { name: "Rage",      emoji: "🔥", th: 3, radius: 2.2, color: "#e84118", desc: "Troops in the area: +60% damage, +40% speed for 8 s." },
   freeze:    { name: "Freeze",    emoji: "❄️", th: 4, radius: 2.2, color: "#74b9ff", desc: "Defences in the area stop shooting for 5 s." },
   barricade: { name: "Barricade", emoji: "🧱", th: 5, radius: 1.5, color: "#b2bec3", desc: "Summons a large wall that blocks 10 attacks from the defences." },
-  pumpkinbomb: { name: "Pumpkin Bomb", emoji: "🎃", event: "halloween", radius: 2.4, color: "#e67e22", desc: "🎃 Halloween — a giant flaming pumpkin that blasts every building in a big area." },
-  blizzard:    { name: "Blizzard",     emoji: "❄️", event: "christmas", radius: 3.5, color: "#dff9fb", desc: "🎄 Christmas — a huge snowstorm: defences and animals in a big area freeze for 7 s." },
+  ...evAll("SPELLS"),
   agent:     { name: "Agent",     emoji: "🕵️", th: 6, radius: 0.8, color: "#2d3436", desc: "A secret agent the defences can't see: sabotages the strongest defence, then bombs the Town Hall. (Town Hall 6 — or use all 20 codes.)" },
 };
 // 🕵️ the Agent is also a secret reward for using every code
@@ -659,19 +659,112 @@ function eventBossIsland(ev) {   // 🎃 🎄 the event boss island: tough, even
   const lvl = Math.max(6, th() * 2), isl = genIsland(lvl, 31337 + new Date().getFullYear(), 0);
   isl.name = ev.boss; isl.theme = ev.theme; isl.eventBoss = ev.id;
   isl.pets = Array.from({ length: 4 + th() }, (_, i) => ev.pets[i % ev.pets.length]);
+  if (ev.bossMob) isl.pets.unshift(ev.bossMob);   // 🐰 🐲 🧙‍♀️ the season's boss is out there too, as a giant
   for (const k in isl.loot) isl.loot[k] *= 3;
   const free = []; for (let y = 0; y < GRID; y++) for (let x = 0; x < GRID; x++) if (isLand(x, y, isl.th) && tileFree(isl.buildings, x, y)) free.push([x, y]);
   for (let i = 0; i < 2 && free.length; i++) { const [x, y] = free.splice(Math.floor(free.length / 2), 1)[0]; isl.buildings.push({ type: ev.tower, lvl: isl.th, x, y }); }
   return isl;
 }
 function startEventBoss() { const isl = eventBossIsland(); if (!isl) return "No event is on right now."; return startBattle(isl, { eventBoss: isl.eventBoss }); }
+// ---- 🌸 ☀️ 🍂 THE THREE SEASONS: Spring Fling, Summer Solstice, Autumn Harvest ------------------------------
+// They have everything the other events have, plus: a door on your beach (one 🥕 / 🍍 / 🌽 a day), a giant boss on the
+// boss island, a gold prize and more gold for a week or two for beating it, rare drops, and a shop for the special
+// items. The special items and the boost are shared with the whole arcade (ArcadeShop.SEASONS).
+const seasonOf = (ev) => (ev && ev.season && window.ArcadeShop && ArcadeShop.SEASONS && ArcadeShop.SEASONS[ev.id]) || null;
+const seasonMul = () => { const b = window.ArcadeShop && ArcadeShop.seasonBoost && ArcadeShop.seasonBoost(); return b ? 1 + b.pct / 100 : 1; };
+const boosted = (n) => Math.round(n * seasonMul());
+function giveEventPet(id) {   // → true if there was room for it
+  if ((S.pets || []).length >= petLimit()) return false;
+  S.pets = (S.pets || []).concat(id); homeMobsKey = ""; return true;
+}
+function seasonBossPrize(ev, first, rnd) {   // the text for the result screen. The big prize is once a day.
+  const sea = seasonOf(ev); if (!sea) return "";
+  rnd = rnd || Math.random; const n = first ? 5 : 1; sea.addTokens(n);
+  let t = ` · ${sea.token.emoji} +${n} ${n === 1 ? sea.token.name : sea.token.many}`;
+  if (first) t += ` · 🪙 +${Math.floor(addRes("gold", sea.coins)).toLocaleString()}`;
+  if (sea.startBoost()) t += ` · 📈 +${sea.pct}% gold for ${sea.days === 14 ? "2 weeks" : "a week"}!`;
+  if (rnd() < 0.15 && !(S.pets || []).includes(ev.jr) && giveEventPet(ev.jr)) t += ` · 🎉 RARE DROP: ${MOB[ev.jr].emoji} ${MOB[ev.jr].name} is your pet!`;
+  else if (rnd() < 0.3) { const k = ev.troops[rnd() < 0.5 ? 0 : 1]; S.army[k] = (S.army[k] || 0) + 5; t += ` · 🎁 DROP: ${T[k].emoji} 5 ${T[k].name}s!`; }
+  const arcade = ArcadeShop.seasonWin("island", 20); if (arcade) t += ` · ${arcade} (Monster Attack!)`;
+  return t;
+}
+function seasonRaidDrops(stars, rnd) {   // any raid you win while a season is on: a small chance of something extra
+  const ev = eventNow(), sea = seasonOf(ev); if (!sea) return "";
+  rnd = rnd || Math.random; let t = "";
+  if (rnd() < 0.1 * stars) { sea.addTokens(1); t += ` · ${sea.token.emoji} You found a ${sea.token.name}!`; }
+  if (rnd() < 0.02) { const id = ev.pets[Math.floor(rnd() * ev.pets.length) % ev.pets.length]; if (giveEventPet(id)) t += ` · 🎉 ${MOB[id].emoji} A ${MOB[id].name} followed you home!`; }
+  return t;
+}
+const SEASON_SHOP = [   // paid with the special item
+  { cost: 5,  emoji: "🎒", name: () => "Season chest", desc: () => "Gold, wood and stone: 2,500 of each, +500 a Town Hall level.", buy() { const got = {}; for (const k of RES) got[k] = Math.floor(addRes(k, 2500 + 500 * th())); return `🎒 ${costText(got)}`; } },
+  { cost: 15, emoji: "⚔️", name: (ev) => `10 event troops`, desc: (ev) => ev.troops.map((k) => `${T[k].emoji} 5 ${T[k].name}s`).join(" and ") + ". They come even if your army is full.", buy(ev) { for (const k of ev.troops) S.army[k] = (S.army[k] || 0) + 5; return "⚔️ 10 event troops joined your army!"; } },
+  { cost: 25, emoji: "🏯", name: (ev) => `${B[ev.tower].name} permit`, desc: () => "Yours for good — build 2.", own: (ev) => (S.eventTowers || []).includes(ev.tower), buy(ev) { S.eventTowers = (S.eventTowers || []).concat(ev.tower); return `${B[ev.tower].emoji} ${B[ev.tower].name} unlocked — build it in 🏗️ Build!`; } },
+  { cost: 60, emoji: "🎉", name: (ev) => MOB[ev.jr].name, desc: (ev) => "The boss's little one, as your pet. (Or a 15% drop from the boss.)", own: (ev) => (S.pets || []).includes(ev.jr), full: () => (S.pets || []).length >= petLimit(), buy(ev) { giveEventPet(ev.jr); return `${MOB[ev.jr].emoji} ${MOB[ev.jr].name} is your pet!`; } },
+];
+function buySeasonItem(i) {
+  const ev = eventNow(), sea = seasonOf(ev), it = SEASON_SHOP[i]; if (!sea || !it) return "No season is on right now.";
+  if (it.own && it.own(ev)) return "You already have that.";
+  if (it.full && it.full(ev)) return `🐾 Pet limit reached (${petLimit()}).`;
+  if (!sea.spend(it.cost)) return `You need ${sea.token.emoji} ${it.cost} (you have ${sea.tokens()}).`;
+  const msg = it.buy(ev); save(); return msg;
+}
+function claimSeasonDoor(d) {   // 🌷 🏐 🤠 once a day
+  const ev = eventNow(d), sea = seasonOf(ev); if (!sea) return "";
+  if (!sea.useDoor("island", d || new Date())) return `${sea.doorEmoji} The ${sea.door} is closed — come back tomorrow!`;
+  const n = 5 + Math.floor(Math.random() * 6); S[ev.cur] = evCur(ev) + n; save();
+  return `${sea.doorEmoji} ${sea.door}: ${sea.token.emoji} +1 ${sea.token.name} and ${ev.curEmoji} +${n} ${ev.curName}!`;
+}
+// On your island: the door stands on the beach (top right). Tap it and somebody walks over to it. The boss waits out at sea.
+let doorWalk = 0;
+function seasonSpots() {
+  const [cx, cy] = toScreen(CENTER, CENTER), rr = landRadius(th()) * tile, a = Math.atan2(-1, 1);
+  return { hall: [cx, cy], door: [cx + Math.cos(a) * (rr + tile * 0.35), cy + Math.sin(a) * (rr + tile * 0.35)],
+           boss: [Math.max(tile * 1.1, cx - rr - tile * 2.4), cy] };
+}
+function drawSeasonHome(time) {
+  const ev = eventNow(), sea = seasonOf(ev); if (!sea) return;
+  const P = seasonSpots(), open = sea.doorOpen("island"), [dx, dy] = P.door, [bx, by0] = P.boss, by = by0 + Math.sin(time * 1.4) * 5;
+  const label = (t, x, y) => { ctx.font = `bold ${Math.max(11, tile * 0.32)}px Nunito, sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.strokeText(t, x, y); ctx.fillText(t, x, y); };
+  if (open) { ctx.fillStyle = ev.doorGlow; ctx.globalAlpha = 0.35 + 0.15 * Math.sin(time * 3); ctx.beginPath(); ctx.arc(dx, dy, tile * 0.95, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = open ? 1 : 0.45;
+  stamp("🚪", dx, dy, tile * 1.05); stamp(sea.doorEmoji, dx, dy - tile * 0.75, tile * 0.6); ctx.globalAlpha = 1;
+  label(sea.door, dx, dy + tile * 0.85);
+  ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(bx, by0 + tile * 0.75, tile * 0.7, tile * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+  stamp(sea.bossEmoji, bx, by, tile * 1.5); label(`⚔️ ${sea.boss.split(" ")[0]}`, bx, by0 + tile * 1.2);
+  if (doorWalk) {   // walking from the Town Hall to the door
+    const k = Math.min(1, (time - doorWalk) / 1.2), x = P.hall[0] + (dx - P.hall[0]) * k, y = P.hall[1] + (dy - P.hall[1]) * k;
+    stamp("🧍", x, y - Math.abs(Math.sin(k * 20)) * 4, tile * 0.7);
+    if (k >= 1 || k < 0) { doorWalk = 0; toast(claimSeasonDoor()); renderEventBtn(); }
+  }
+}
+function tapSeason(sx, sy) {   // → true if you tapped the door or the boss
+  const ev = eventNow(), sea = seasonOf(ev); if (!sea) return false;
+  const P = seasonSpots(), near = (p, r) => Math.hypot(sx - p[0], sy - p[1]) < tile * r;
+  if (near(P.door, 0.8)) { if (!sea.doorOpen("island")) toast(claimSeasonDoor()); else if (!doorWalk) doorWalk = performance.now() / 1000; return true; }
+  if (near(P.boss, 1)) { hideInfo(); renderEvent(); openPanel("eventPanel"); return true; }
+  return false;
+}
+function seasonCards(ev, card) {   // the season's part of the event panel
+  const o = eventForced() ? null : eventsOn().find((e) => e !== ev), sw = o ? card(o.emoji, `${o.name} is on too`, "Both events are on right now. You keep everything from both.", "", `<button class="small" id="evSwitch">🔄 Play ${o.name}</button>`) : "";
+  const sea = seasonOf(ev); if (!sea) return sw;
+  const have = sea.tokens(), tk = sea.token, bst = ArcadeShop.seasonBoostText("🪙 gold");
+  return sw + card(sea.doorEmoji, `The ${sea.door}`, `On your beach, once a day: a ${tk.emoji} ${tk.name} and ${ev.curEmoji} ${ev.curName}.`, `You have ${tk.emoji} ${have}`, `<button class="small" id="evDoor" ${sea.doorOpen("island") ? "" : "disabled"}>${sea.doorOpen("island") ? "Walk to it" : "Come back tomorrow"}</button>`) +
+    card(sea.bossEmoji, "The big prize", `Beat ${sea.boss}: 🪙 +${sea.coins.toLocaleString()} (once a day), +${sea.pct}% gold for ${sea.days === 14 ? "2 weeks" : "a week"}, ${tk.emoji} 5 — and maybe ${MOB[ev.jr].emoji} ${MOB[ev.jr].name}.`, bst || "", "") +
+    SEASON_SHOP.map((it, i) => { const own = it.own && it.own(ev); return card(it.emoji, it.name(ev), it.desc(ev), own ? "✅ Yours" : `${tk.emoji} ${it.cost}`, own ? "" : `<button class="small" data-evsea="${i}" ${have < it.cost ? "disabled" : ""}>Buy</button>`); }).join("");
+}
+function wireSeason() {
+  const sw = $("evSwitch"), dr = $("evDoor");
+  if (sw) sw.onclick = () => { const m = switchEvent(); if (m) toast(m); renderEventBtn(); renderEvent(); renderTop(); };
+  if (dr) dr.onclick = () => { hidePanels(); doorWalk = performance.now() / 1000; };
+  $("evBody").querySelectorAll("[data-evsea]").forEach((b) => (b.onclick = () => { toast(buySeasonItem(+b.dataset.evsea)); renderEvent(); renderTop(); }));
+}
 function rebirthBlock() {
   if (battle) return "Finish your battle first.";
   if (th() < MAX_TH || rank() < MAX_TH) return `🔁 Get your Town Hall to level ${MAX_TH} and 🎖️ rank ${MAX_TH} first.`;
   return null;
 }
 const REBIRTH_KEEP = ["resets", "growthPts", "growth", "prestige", "trophies", "wins", "codes", "codesReset", "owner", "ownerUsed", "ownerFromGrant", "admin", "adminUsed", "adminDay", "infinite", "infTroops", "infPets", "allPetsInf",
-  "pets", "golems", "rebirths", "bestTh", "met", "raidsWon", "raidsLost", "noRaids", "gateN", "gateEvery", "dealShift", "deals", "trades"];
+  "pets", "golems", "rebirths", "bestTh", "met", "raidsWon", "raidsLost", "noRaids", "gateN", "gateEvery", "dealShift", "deals", "trades", "cosmic"];
 function doRebirth(force) {   // force: the owner skips the Town Hall 10 / rank 10 rule
   const why = rebirthBlock(); if (why && !(force && !battle)) return why;
   const keep = {}; for (const k of REBIRTH_KEEP) if (S[k] !== undefined) keep[k] = S[k];
@@ -713,6 +806,63 @@ function meetPlayer(isl) {   // 🌐 someone you fought online joins your leader
   S.met = S.met || {}; S.met[name] = { trophies: Math.max(0, Math.floor(+isl.trophies || 0)), rebirths: Math.max(0, Math.floor(+isl.rebirths || 0)), title: typeof isl.title === "string" ? isl.title.slice(0, 40) : "", at: Date.now() };
   save();
 }
+// 🌠 COSMIC WARRIOR (🛒 Shop): 5 challenges on space islands, one after the other, each with its own rule. They grow with
+// your Town Hall, so they are never impossible. All 5 → the 🌠 Cosmic Warrior badge and armour for your troops.
+const COSMIC = [
+  { emoji: "☄️", name: "Meteor Beach", lvl: -1, stars: 1, rule: "Win with ⭐ or more" },
+  { emoji: "🌗", name: "Twin Moons", lvl: 0, stars: 2, rule: "Win with ⭐⭐ or more" },
+  { emoji: "💫", name: "Comet Rush", lvl: -1, stars: 1, secs: 25, rule: "Get ⭐ within 25 seconds" },
+  { emoji: "🪐", name: "Tiny Squad", lvl: -2, stars: 1, troops: 15, rule: "Win ⭐ sending 15 troops or fewer" },
+  { emoji: "👑", name: "The Star King", lvl: 1, stars: 2, rule: "Beat the Star King with ⭐⭐ or more" },
+];
+const cosmicDone = () => Math.max(0, Math.min(COSMIC.length, Math.floor(+S.cosmic || 0)));
+const cosmicArmorOn = () => { try { return !!(window.ArcadeShop && ArcadeShop.heroSkin && ArcadeShop.heroSkin("island") === "hero-cosmic"); } catch (e) { return false; } };
+function cosmicIsland(i) {
+  const c = COSMIC[i], isl = genIsland(Math.max(1, th() * 2 + c.lvl), 9091 + i * 31 + th());
+  isl.name = `${c.emoji} ${c.name}`; isl.theme = "cosmic"; isl.cosmic = i;
+  return isl;
+}
+function startCosmic(i) {
+  if (battle) return "Finish your battle first.";
+  if (!COSMIC[i] || i > cosmicDone()) return "🔒 Win the challenge before it first.";
+  return startBattle(cosmicIsland(i), { cosmic: i });
+}
+function cosmicCheck(bt, stars) {   // why the challenge was NOT won (null = won)
+  const c = COSMIC[bt.opts.cosmic], sent = bt.troops.filter((t) => !t.summoned).length;
+  if (stars < c.stars) return `You need ${"⭐".repeat(c.stars)} here.`;
+  if (c.secs && !(bt.starAt <= c.secs * 120)) return `You got ⭐, but not within ${c.secs} seconds. Send more troops at the start!`;
+  if (c.troops && (bt.sent || sent) > c.troops) return `You sent ${bt.sent || sent} troops — ${c.troops} is the most for this one.`;
+  return null;
+}
+function giveCosmicPrize() {   // (also asked again when the shop opens, in case the arcade shop was missing at the time)
+  if (cosmicDone() < COSMIC.length || !window.ArcadeShop || !ArcadeShop.earnHero) return false;
+  try { ArcadeShop.update((s) => { if (!s.owned.includes("ic-cosmic")) s.owned = [...s.owned, "ic-cosmic"]; }); return ArcadeShop.earnHero("hero-cosmic", "🌠 COSMIC WARRIOR! The badge and the armour are yours — your troops are wearing it!"); } catch (e) { return false; }
+}
+function renderShop() {
+  giveCosmicPrize();
+  const done = cosmicDone(), all = done >= COSMIC.length;
+  $("shopBody").innerHTML = `<div class="card" style="text-align:left;border:2px solid #b388ff;background:linear-gradient(135deg,rgba(20,26,82,.9),rgba(91,43,191,.55))">
+      <div class="n">🌠 Cosmic Warrior — ${done} / ${COSMIC.length}</div>
+      <div class="d">${all ? "You won them all! Your troops can wear the armour: turn it on or off in 🦸 Skins → Hero Skins." : "Win 5 space challenges to get the 🌠 Cosmic Warrior badge and glowing armour for your troops. You use your own army, like in a raid."}</div>
+      <div class="grid" style="margin-top:8px">${COSMIC.map((c, i) => `<div class="card" style="${i > done ? "opacity:.5" : ""}"><div class="e">${i > done ? "🔒" : c.emoji}</div><div class="n">${i + 1}. ${c.name}</div><div class="d">${c.rule}</div>
+        ${i > done ? "" : `<button class="small ${i < done ? "" : "red"}" data-cosmic="${i}">${i < done ? "✅ Again" : "Fight!"}</button>`}</div>`).join("")}</div></div>
+    ${window.ArcadeShop ? `<div class="card" style="text-align:left;margin-top:10px"><div class="n">🦸 Skins, ⚡ Abilities and 🪙 Gold</div><div class="d">The arcade shop: spend your play coins.</div><button class="small green" id="arcShop">Open</button></div>` : ""}`;
+  $("shopBody").querySelectorAll("[data-cosmic]").forEach((b) => (b.onclick = () => { const e = startCosmic(+b.dataset.cosmic); if (e) toast(e); }));
+  const a = $("arcShop"); if (a) a.onclick = () => { hidePanels(); ArcadeShop.open(); };
+}
+// 🌠 the armour on your troops: dark blue and purple plates, a glowing edge and old star signs that turn round it.
+const RUNES = ["ᛟ", "ᛉ", "ᛝ", "ᚦ"];
+function drawCosmicArmor(sx, sy, time) {
+  const r = tile * 0.36, glow = 0.6 + 0.4 * Math.sin(time * 3 + sx);
+  ctx.save(); ctx.lineCap = "round";
+  ctx.fillStyle = "#3b1f8f"; for (const k of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx + k * r * 0.95, sy - r * 0.15, r * 0.42, r * 0.3, k * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "#c9a6ff"; ctx.lineWidth = 1.5; ctx.stroke(); }   // shoulders
+  ctx.strokeStyle = "#141a52"; ctx.lineWidth = r * 0.42; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#6a3be0"; ctx.lineWidth = r * 0.2; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = glow; ctx.strokeStyle = "#e3d0ff"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(sx, sy, r * 1.2, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#e9dcff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `bold ${Math.max(7, tile * 0.2)}px serif`;
+  RUNES.forEach((q, i) => { const a = time * 0.9 + i * Math.PI / 2; ctx.fillText(q, sx + Math.cos(a) * r, sy + Math.sin(a) * r); });
+  ctx.restore();
+}
 function startPrestige() { const why = prestigeBlock(); if (why) return why; return startBattle(prestigeIsland(prest() + 1), { prestige: prest() + 1 }); }
 function startRankUp() {
   if (rank() >= MAX_TH) return "🎖️ You are at the top rank!";
@@ -722,7 +872,7 @@ function startRankUp() {
 const countOf = (type) => S.buildings.filter((b) => b.type === type).length;
 // 📦 How much of each resource you can hold: a base, plus what every building adds per level —
 // Storage the most, the Town Hall, and the towers, mines and walls too.
-const STORE_PER_LVL = { pumpkin: 300, xmastree: 300, boomerang: 300, poison: 300, beehive: 300, dojo: 300, dragonstatue: 300, rainbow: 600, blackhole: 600, trident: 600, ufo: 600, sun: 600, flame: 600, frost: 600, tesla: 600, meteor: 600, crystal: 600, storage: 1500, townhall: 500, archer: 250, cannon: 300, wizard: 400, goldmine: 100, lumbermill: 100, quarry: 100, wall: 25 };
+const STORE_PER_LVL = { ...Object.fromEntries(Object.keys(evAll("TOWERS")).map((k) => [k, 300])), boomerang: 300, poison: 300, beehive: 300, dojo: 300, dragonstatue: 300, rainbow: 600, blackhole: 600, trident: 600, ufo: 600, sun: 600, flame: 600, frost: 600, tesla: 600, meteor: 600, crystal: 600, storage: 1500, townhall: 500, archer: 250, cannon: 300, wizard: 400, goldmine: 100, lumbermill: 100, quarry: 100, wall: 25 };
 const storeOf = (b) => (STORE_PER_LVL[b.type] || 0) * b.lvl;
 // 📦 A MAXED-OUT Storage (top level) makes your WHOLE storage 50% bigger — and every maxed box stacks (×1.5 each).
 const maxedStorages = () => S.buildings.filter((b) => b.type === "storage" && b.lvl >= MAX_TH).length;
@@ -739,10 +889,10 @@ function refillInfinite() { if (!infinite()) return; const cap = capOf(); S.gold
 const costText = (c) => Object.entries(c).map(([k, v]) => `${R[k]} ${v.toLocaleString()}`).join(" ");
 // Mines, mills and quarries fill your stores (up to the storage cap).
 function produce(seconds) {
-  const got = { gold: 0, wood: 0, stone: 0 }, cap = capOf();
+  const got = { gold: 0, wood: 0, stone: 0 }, cap = capOf(), boostMul = seasonMul();   // 📈
   for (const b of S.buildings) {
     const m = B[b.type].makes; if (!m) continue;
-    const add = prodPerMin(b.lvl) * seconds / 60;
+    const add = prodPerMin(b.lvl) * seconds / 60 * (m === "gold" ? boostMul : 1);
     const real = Math.max(0, Math.min(add, cap - S[m]));
     S[m] += real; got[m] += real;
   }
@@ -802,10 +952,8 @@ Object.assign(THEMES, {
   void:    { name: "Void",    emoji: "🌀", grass: ["#1e1e2f", "#2a2a40"], beach: "#000000", sea: ["#120024", "#000000"], deco: "🕳️" },
   golden:  { name: "Golden",  emoji: "👑", grass: ["#f6c94b", "#ffd96a"], beach: "#fff3c4", sea: ["#e1a400", "#7a5200"], deco: "👑" },
 });
-Object.assign(THEMES, {   // 🎃 🎄 the event looks
-  spooky: { name: "Spooky", emoji: "🎃", grass: ["#3b2a4a", "#463357"], beach: "#2a1f33", sea: ["#3d1f5c", "#0b0614"], deco: "🎃" },
-  snowy:  { name: "Snowy",  emoji: "🎄", grass: ["#eef4fa", "#ffffff"], beach: "#d7e7f5", sea: ["#4b7bab", "#16314f"], deco: "🎄" },
-});
+Object.assign(THEMES, evAll("THEMES"));   // 🎃 🎄 the event looks
+THEMES.cosmic = { name: "Cosmic", emoji: "🌠", grass: ["#2b2f73", "#353a88"], beach: "#7c5cd6", sea: ["#1a1145", "#05030f"], deco: "🪐" };   // (only the 🌠 Cosmic Warrior islands)
 const THEME_ORDER = ["tropical", "jungle", "desert", "volcano", "ice"];
 const ISLAND_NAMES = ["Coconut Cove", "Shark Reef", "Pirate Point", "Crab Atoll", "Mango Key", "Storm Rock", "Skull Bay", "Turtle Beach",
   "Parrot Peak", "Treasure Isle", "Kraken's Rest", "Seagull Sands", "Lagoon Lair", "Coral Crown", "Thunder Cay", "Whale Bay",
@@ -965,6 +1113,7 @@ function deploy(kind, x, y) {
   const bt = battle; if (!bt || bt.over || !(bt.army[kind] > 0)) return false;
   if (bt.bridge && !onHome(bt.bridge, x, y)) [x, y] = homeSpot(bt.bridge);   // 🌉 troops start on YOUR island
   if (!infTroops()) bt.army[kind]--;
+  bt.sent = (bt.sent || 0) + 1;
   const t = T[kind], lv = (1 + 0.1 * Math.max(0, barracksLvl() - 1)) * troopBuff();   // 🌟 +15% a Prestige, 🔁 +25% a Rebirth
   bt.troops.push({ kind, x, y, hp: t.hp * lv, maxHp: t.hp * lv, dmg: t.dmg * lv, cd: 0, target: null, stage: bt.bridge ? 0 : 2 });
   return true;
@@ -983,13 +1132,7 @@ function castAbility(kind, x, y) {
   } else if (kind === "heal") { for (const tr of bt.troops) if (tr.hp > 0 && inR(tr)) tr.hp = Math.min(tr.maxHp, tr.hp + tr.maxHp * 0.6 * pow); }
   else if (kind === "rage") { for (const tr of bt.troops) if (tr.hp > 0 && inR(tr)) tr.rageUntil = bt.frame + Math.round(480 * pow); }
   else if (kind === "freeze") { const f = Math.round(300 * pow); for (const b of bt.blds) if (b.hp > 0 && B[b.type].def && inR(b)) b.frozenUntil = bt.frame + f; for (const m of bt.mobs || []) if (m.hp > 0 && inR(m)) m.frozenUntil = bt.frame + f; }
-  else if (kind === "pumpkinbomb") {   // 🎃
-    const dmg = Math.round((350 + 90 * th()) * pow);
-    for (const b of bt.blds) if (b.hp > 0 && inR(b)) { b.hp = Math.max(0, b.hp - dmg); if (b.hp <= 0) bt.fx.push({ x: b.x, y: b.y, t: 30, boom: true }); }
-    for (const m of bt.mobs || []) if (m.hp > 0 && inR(m)) m.hp -= dmg;
-    bt.fx.push({ x, y, t: 30, boom: true });
-  }
-  else if (kind === "blizzard") { const f = Math.round(420 * pow); for (const b of bt.blds) if (b.hp > 0 && B[b.type].def && inR(b)) b.frozenUntil = bt.frame + f; for (const m of bt.mobs || []) if (m.hp > 0 && inR(m)) m.frozenUntil = bt.frame + f; }   // ❄️
+  else if (a.event) EVENTS[a.event].cast(bt, x, y, a, pow, inR);   // 🎃 💘 🎄 🌸 🌊 🌕 (each event's file has its own spell)
   else if (kind === "agent") bt.agents.push({ x, y, phase: "sabotage", target: null, t: 0, pow });
   else if (kind === "barricade") {   // a 3-tile wall, turned to face the island (across the way to its middle)
     const ang = Math.atan2(y - CENTER, x - CENTER), px = -Math.sin(ang) * a.radius, py = Math.cos(ang) * a.radius;
@@ -1271,6 +1414,7 @@ function battleStep() {
     for (const k of ["mobs", "homeMobs"]) if (bt[k]) bt[k] = bt[k].filter((m) => m.hp > 0 || !(m.summoned || m.hive));
   }
   const anyTroops = bt.troops.some((t) => t.hp > 0) || (!bt.opts.defense && Object.values(bt.army).some((n) => n > 0)) || boatCrew(bt) > 0 || bt.agents.some((a) => a.phase !== "done");
+  if (bt.opts.cosmic !== undefined && bt.starAt === undefined && bt.frame % 10 === 0 && starsOf(bt) > 0) bt.starAt = bt.frame;   // 💫 when the first ⭐ came
   if (destroyedPct(bt) >= 100 || !anyTroops || bt.frame >= BATTLE_FRAMES) endBattle();
 }
 // ---- 🏴‍☠️ RAIDS ON YOUR ISLAND: every 10 minutes while you play, raiders sail in and your island defends
@@ -1352,7 +1496,7 @@ function startDefense(from) {
   }
   showBattleBar(); hidePanels(); hideInfo();
   const evr = eventNow();
-  toast(from ? `😠 ${from.name} wants REVENGE! Their island joined yours — they're coming over the bridge!` : evr ? (evr.id === "halloween" ? "👻 GHOST SHIPS! Spooky raiders are attacking!" : "🎅 THE GRINCH'S BOATS! Raiders are after your presents!") : "🚢 RAIDER BOATS! Your island is under attack!");
+  toast(from ? `😠 ${from.name} wants REVENGE! Their island joined yours — they're coming over the bridge!` : evr ? evr.raid : "🚢 RAIDER BOATS! Your island is under attack!");
   return null;
 }
 function maybeRevenge(island) {   // after you raid a computer island: 50% it comes back for you in 2–4 minutes
@@ -1405,6 +1549,7 @@ function endBattle(forced) {
   }
   const loot = {};
   for (const [k, v] of Object.entries(bt.island.loot || {})) loot[k] = Math.floor(v * pct / 100 * (bt.opts.online ? 1 : 1 + 0.1 * gLv("loot")));   // (💰 Loot Hunter)
+  if (loot.gold > 0 && !bt.opts.online) loot.gold = boosted(loot.gold);   // 📈 the season boost
   const cap = capOf();
   for (const k in loot) S[k] = Math.min(cap, S[k] + loot[k]);
   const stolen = bt.stolen || {};   // 🐒 the monkeys' takings come out of your stores
@@ -1427,7 +1572,18 @@ function endBattle(forced) {
       const had = badgesOf(); S.bossWins = Object.assign({}, S.bossWins, { [ev.id]: ((S.bossWins || {})[ev.id] || 0) + 1 });
       const fresh = badgesOf().filter((b) => !had.includes(b)); if (fresh.length) text += ` 🏅 NEW BADGE: ${fresh.join(", ")}!`;
       title = `${ev.emoji} You beat ${ev.boss}!`; text += addEventCur(first ? 40 + 10 * stars : 5 * stars, first ? "(today's boss bonus!)" : "") + ` · 🏆 +${10 + stars * 5}`; S.trophies += 10 + stars * 5;
+      text += seasonBossPrize(ev, first);   // 🌸 ☀️ 🍂
     } else { title = `${ev.emoji} ${ev.boss} was too strong`; text += " Try again — bring more troops!"; }
+  } else if (bt.opts.cosmic !== undefined) {   // 🌠 a Cosmic Warrior challenge
+    if (bt.starAt === undefined && stars > 0) bt.starAt = bt.frame;
+    const i = bt.opts.cosmic, why = cosmicCheck(bt, stars), first = i === cosmicDone();
+    if (why) { title = "🌠 Not this time"; text += " " + why + " Try again!"; }
+    else {
+      title = `🌠 ${COSMIC[i].name} — WON!`;
+      if (first) { S.cosmic = i + 1; S.trophies += 15; text += " 🏆 +15."; }
+      if (cosmicDone() >= COSMIC.length) { if (first) { title = "🌠 YOU ARE A COSMIC WARRIOR!"; text += " All 5 challenges beaten: the badge and the armour for your troops are yours!"; } giveCosmicPrize(); }
+      else if (first) text += ` Next: ${COSMIC[i + 1].emoji} ${COSMIC[i + 1].name} (🛒 Shop).`;
+    }
   } else if (bt.opts.prestige) {   // 🌟 the trial: ⭐⭐ = the next Prestige
     const n = bt.opts.prestige, P = PRESTIGE[n - 1];
     if (stars >= 2 && n === prest() + 1) {
@@ -1443,7 +1599,7 @@ function endBattle(forced) {
     } else { title = "🎖️ Not this time"; text += " You need ⭐⭐ (its Town Hall and half the base) to rank up. Try again!"; }
   } else if (!bt.opts.online) {
     maybeRevenge(bt.island);
-    if (stars > 0) text += addEventCur(stars * 3);   // 🍬 🎁
+    if (stars > 0) text += addEventCur(stars * 3) + seasonRaidDrops(stars);   // 🍬 🎁
     if (stars > 0) { S.trophies += 8 + stars * 4; S.wins++; if (stars >= 2 && S.raidLevel === bt.island.level) S.raidLevel++; text += ` 🏆 +${8 + stars * 4}`; }
     else { S.trophies = Math.max(0, S.trophies - 5); text += " 🏆 −5"; }
   }
@@ -1618,10 +1774,7 @@ const CODES = {
   WIZARDS:    { troops: { mage: 2 } },
   TITANS:     { troops: { giant: 4 } },
   // 🎃 🎄 event codes: only while their event is on
-  SPOOKY:     { event: "halloween", candy: 20, gold: 2000 },
-  PUMPKIN:    { event: "halloween", candy: 30 },
-  JINGLE:     { event: "christmas", presents: 20, gold: 2000 },
-  SNOWBALL:   { event: "christmas", presents: 30 },
+  ...evAll("CODES"),
 };
 function redeemCode(raw) {
   const code = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
@@ -1792,7 +1945,9 @@ function panelAction(act, arg, owner) {
   }
   if (act === "event") { try { localStorage.setItem("island_clash_event_force", arg); } catch (e) {} homeMobsKey = ""; renderEventBtn(); const ev = eventNow(); return ev ? `${ev.emoji} ${ev.name} is ON` : arg === "auto" ? "📅 Events follow the date again (no event today)" : "Events are off"; }
   if (act === "evcur") { const ev = EVENTS[arg]; if (!ev) return "?"; S[ev.cur] = evCur(ev) + 100; save(); return `${ev.curEmoji} +100 ${ev.curName} (you have ${S[ev.cur]})`; }
-  if (act === "evall") { S.eventTowers = [...new Set([...(S.eventTowers || []), "pumpkin", "xmastree"])]; save(); return "🎃 🎄 Both event towers unlocked — build them in 🏗️ Build"; }
+  if (act === "evall") { S.eventTowers = [...new Set([...(S.eventTowers || []), ...Object.values(EVENTS).map((e) => e.tower)])]; save(); return "🎃 🎄 💘 🌸 ☀️ 🍂 All the event towers unlocked — build them in 🏗️ Build"; }
+  if (act === "sealoot") { for (const e of Object.values(EVENTS)) if (seasonOf(e)) seasonOf(e).addTokens(50); return "🥕 🍍 🌽 +50 of each"; }
+  if (act === "seajr") { for (const e of Object.values(EVENTS)) if (e.jr && !(S.pets || []).includes(e.jr)) S.pets = (S.pets || []).concat(e.jr); homeMobsKey = ""; save(); return "🐰 🐲 🧙‍♀️ The three boss pets are yours!"; }
   if (act === "evboss") { hidePanels(); return startEventBoss() || "⚔️ Boss fight!"; }
   if (act === "alltitles") { S.titles = TITLES.map((t) => t.id); save(); return `🏅 All ${TITLES.length} titles (the 5 secret ones too)`; }
   if (act === "notitles") { S.titles = []; S.title = null; save(); return "🏅 Titles cleared"; }
@@ -1903,8 +2058,8 @@ function renderAdmin(owner) {
     (owner ? sec("🏰 Town Hall · 🎖️ Rank · 🌟 Prestige (0–${MAX_PRESTIGE}) · 🗺️ Raid · 🏆", `<input id="admNum" type="number" min="1" value="${th()}" style="width:90px;text-transform:none">` +
       btn("th", "#", "Set Town Hall") + btn("rank", "#", "Set Rank") + btn("prestige", "#", "Set 🌟 Prestige") + btn("setrebirths", "#", "Set 🔁 Rebirths") + btn("raid", "#", "Set Raid level") + btn("trophies", "#", "Add 🏆")) +
       sec("🏴‍☠️ Raids & 😠 revenge", btn("raidnow", "", "🏴‍☠️ Raid now", "red") + btn("revengenow", "", "😠 Revenge now", "red") + btn("noraids", "", S.noRaids ? "🏴‍☠️ Raids: OFF" : "🏴‍☠️ Raids: on", S.noRaids ? "" : "green")) +
-      sec(`🎃 🎄 Events — now: ${eventNow() ? eventNow().emoji + " " + eventNow().name : "none"} · 🍬 ${S.candy || 0} · 🎁 ${S.presents || 0}`, btn("event", "auto", "📅 By the date") + btn("event", "halloween", "🎃 Halloween ON", "red") + btn("event", "christmas", "🎄 Christmas ON", "green") + btn("event", "off", "Events off") +
-        btn("evcur", "halloween", "🍬 +100") + btn("evcur", "christmas", "🎁 +100") + btn("evall", "", "🎃🎄 Event towers") + btn("evboss", "", "⚔️ Event boss now", "red")) +
+      sec(`🎃 🎄 Events — now: ${eventNow() ? eventNow().emoji + " " + eventNow().name : "none"} · ${Object.values(EVENTS).map((e) => `${e.curEmoji} ${evCur(e)}`).join(" · ")}`, btn("event", "auto", "📅 By the date") + Object.values(EVENTS).map((e) => btn("event", e.id, `${e.emoji} ${e.name} ON`, "red")).join("") + btn("event", "off", "Events off") +
+        Object.values(EVENTS).map((e) => btn("evcur", e.id, `${e.curEmoji} +100`)).join("") + btn("evall", "", "🏯 Event towers") + btn("sealoot", "", "🥕🍍🌽 +50 of each") + btn("seajr", "", "🐰🐲🧙‍♀️ The 3 boss pets") + btn("evboss", "", "⚔️ Event boss now", "red")) +
       sec(`🏅 Titles — ${(S.titles || []).length}/${TITLES.length}`, btn("alltitles", "", "🏅 All titles", "green") + btn("notitles", "", "Clear titles") + `<span style="font-size:.75rem;opacity:.75">🤫 Secret: ${TITLES.filter((t) => t.secret).map((t) => `${t.name} — ${t.how}`).join(" · ")}</span>`) +
       sec(`🌳 Growth Tree — ${S.growthPts || 0} points · ${S.resets || 0} resets`, btn("gpoints", "", `🌳 +${RESET_POINTS} points`, "green") + btn("gmax", "", "🌳 Max the whole tree", "green") + btn("greset", "", "Clear the tree (points back)") + btn("growreset", "", "♻️ Reset now (island + Prestige start again)", "red")) +
       sec(`🔁 Rebirth — you have ${rebirths()} (+${Math.round(REBIRTH_BUFF * 100 * rebirths())}%)`, btn("rebirth", "", "🔁 Rebirth now (island starts again)", "red") + `<span style="font-size:.75rem;opacity:.75">Owner: no Town Hall 10 needed. Set a number with "Set 🔁 Rebirths" above.</span>`) +
@@ -2263,12 +2418,11 @@ function renderEventBtn() {
   b.style.display = pill.style.display = ev ? "inline-block" : "none";
   if (!ev) return;
   b.textContent = `${ev.emoji} ${ev.name}`;
-  b.style.background = ev.id === "halloween" ? "linear-gradient(180deg,#ff9f43,#d35400)" : "linear-gradient(180deg,#ff6b6b,#c0392b)";
-  b.style.boxShadow = ev.id === "halloween" ? "0 4px 0 #6e2c00" : "0 4px 0 #7b1d14";
+  b.style.background = ev.btn; b.style.boxShadow = ev.shadow;
   pill.innerHTML = `${ev.curEmoji} <b>${evCur(ev)}</b>`;
 }
 function renderEvent() {
-  const ev = eventNow(); if (!ev) { $("evTitle").textContent = "No event right now"; $("evSub").textContent = "🎃 Halloween: 1 Oct – 7 Nov · 🎄 Christmas: 1 Dec – 7 Jan"; $("evBody").innerHTML = ""; return; }
+  const ev = eventNow(); if (!ev) { $("evTitle").textContent = "No event right now"; $("evSub").textContent = Object.values(EVENTS).map((e) => `${e.emoji} ${e.name}: ${e.dates}`).join(" · "); $("evBody").innerHTML = ""; return; }
   const have = evCur(ev), boss = eventBossIsland(ev), owned = (S.eventTowers || []).includes(ev.tower), bonus = S.eventBossDay !== todayStr();
   $("evTitle").textContent = `${ev.emoji} ${ev.name} event`;
   $("evSub").innerHTML = `You have <b>${ev.curEmoji} ${have} ${ev.curName}</b>. Win raids (${ev.curEmoji} 3 a ⭐), beat raiders (${ev.curEmoji} 5) and the boss island to get more — and try the event codes!`;
@@ -2277,14 +2431,16 @@ function renderEvent() {
       <div class="d">Town Hall ${boss.th} · ${boss.buildings.filter((b) => B[b.type].def).length} defences · ${boss.pets.length} event pets · loot up to ${costText(boss.loot)}<br>Win: ${ev.curEmoji} ${bonus ? `${40}+ (today's bonus!)` : "5 a ⭐"} and 🏆</div>
       <div class="row" style="justify-content:flex-start"><button class="red" id="evBossGo">⚔️ Attack the boss island</button></div></div>
     <div class="grid">` +
-    ev.pets.map((id) => card(MOB[id].emoji, MOB[id].name, MOB[id].desc.replace(/^\S+ \w+ — /, ""), `${ev.curEmoji} ${EVENT_PET_COST[id]}`, `<button class="small" data-evpet="${id}" ${have < EVENT_PET_COST[id] ? "disabled" : ""}>Adopt</button>`)).join("") +
-    card(B[ev.tower].emoji, B[ev.tower].name, B[ev.tower].desc.replace(/^\S+ \w+ — /, "") + " Yours for good — build 2.", owned ? "✅ Unlocked" : `${ev.curEmoji} ${EVENT_TOWER_COST}`, owned ? "" : `<button class="small" data-evtower="1" ${have < EVENT_TOWER_COST ? "disabled" : ""}>Unlock</button>`) +
+    seasonCards(ev, card) +
+    ev.pets.map((id) => card(MOB[id].emoji, MOB[id].name, MOB[id].desc.replace(/^[^—]+ — /, ""), `${ev.curEmoji} ${EVENT_PET_COST[id]}`, `<button class="small" data-evpet="${id}" ${have < EVENT_PET_COST[id] ? "disabled" : ""}>Adopt</button>`)).join("") +
+    card(B[ev.tower].emoji, B[ev.tower].name, B[ev.tower].desc.replace(/^[^—]+ — /, "") + " Yours for good — build 2.", owned ? "✅ Unlocked" : `${ev.curEmoji} ${EVENT_TOWER_COST}`, owned ? "" : `<button class="small" data-evtower="1" ${have < EVENT_TOWER_COST ? "disabled" : ""}>Unlock</button>`) +
     card(ev.emoji, "Event pack", `${costText({ gold: 2000 + 500 * th(), wood: 2000 + 500 * th(), stone: 2000 + 500 * th() })}`, `${ev.curEmoji} ${EVENT_PACK_COST}`, `<button class="small" data-evpack="1" ${have < EVENT_PACK_COST ? "disabled" : ""}>Buy</button>`) +
-    EVENT_TROOPS[ev.id].map((id) => card(T[id].emoji, `${T[id].name} ×5`, T[id].desc.replace(/^\S+ \w+ — /, ""), `${ev.curEmoji} ${EVENT_TROOP_COST[id]} · you have ${S.army[id] || 0}`, `<button class="small" data-evtroop="${id}" ${have < EVENT_TROOP_COST[id] ? "disabled" : ""}>Recruit 5</button>`)).join("") +
-    `</div><div class="card" style="text-align:left;margin-top:10px"><div class="n">${ev.id === "halloween" ? "🚪 Trick or Treat" : "📅 Advent Calendar"} — once a day</div>
-      <div class="row" style="justify-content:flex-start"><button class="green" id="evDaily" ${S.evDaily === localDay(new Date()) ? "disabled" : ""}>${ev.id === "halloween" ? "🚪 Knock on the door" : "📅 Open today's door"}</button></div>
-      <div class="d">✨ In battle you also get the ${AB[ev.id === "halloween" ? "pumpkinbomb" : "blizzard"].emoji} ${AB[ev.id === "halloween" ? "pumpkinbomb" : "blizzard"].name} spell while ${ev.name} is on. 🏅 Badges: ${EVENT_BADGES[ev.id].map(([n, b]) => `${badgesOf().includes(b) ? "✅" : "⬜"} ${b} (beat the boss ${n}×)`).join(" · ")} — you've beaten it ${(S.bossWins || {})[ev.id] || 0}×.</div></div>
+    EVENT_TROOPS[ev.id].map((id) => card(T[id].emoji, `${T[id].name} ×5`, T[id].desc.replace(/^[^—]+ — /, ""), `${ev.curEmoji} ${EVENT_TROOP_COST[id]} · you have ${S.army[id] || 0}`, `<button class="small" data-evtroop="${id}" ${have < EVENT_TROOP_COST[id] ? "disabled" : ""}>Recruit 5</button>`)).join("") +
+    `</div><div class="card" style="text-align:left;margin-top:10px"><div class="n">${ev.dailyName} — once a day</div>
+      <div class="row" style="justify-content:flex-start"><button class="green" id="evDaily" ${S.evDaily === localDay(new Date()) ? "disabled" : ""}>${ev.dailyBtn}</button></div>
+      <div class="d">✨ In battle you also get the ${AB[EVENT_SPELL[ev.id]].emoji} ${AB[EVENT_SPELL[ev.id]].name} spell while ${ev.name} is on. 🏅 Badges: ${EVENT_BADGES[ev.id].map(([n, b]) => `${badgesOf().includes(b) ? "✅" : "⬜"} ${b} (beat the boss ${n}×)`).join(" · ")} — you've beaten it ${(S.bossWins || {})[ev.id] || 0}×.</div></div>
     <div class="sub" style="margin-top:8px">🎁 Event codes: type them in the code box while ${ev.name} is on.</div>`;
+  wireSeason();
   $("evBossGo").onclick = () => { const e = startEventBoss(); if (e) toast(e); };
   $("evBody").querySelectorAll("[data-evpet]").forEach((b) => (b.onclick = () => { toast(buyEventItem("pet", b.dataset.evpet)); renderEvent(); renderTop(); }));
   $("evBody").querySelectorAll("[data-evtower]").forEach((b) => (b.onclick = () => { toast(buyEventItem("tower")); renderEvent(); renderTop(); }));
@@ -2310,6 +2466,7 @@ $("btnBoard").onclick = () => { hideInfo(); submitScore(true); renderBoard(); op
 $("boardT").onclick = () => { boardBy = "trophies"; renderBoard(); };
 $("boardR").onclick = () => { boardBy = "rebirths"; renderBoard(); };
 setInterval(() => submitScore(false), 30000);
+$("btnShop").onclick = () => { hideInfo(); renderShop(); openPanel("shopPanel"); };
 $("btnPrest").onclick = () => { hideInfo(); renderPrestige(); openPanel("prestPanel"); };
 $("codeBtn").onclick = () => { toast(redeemCode($("codeIn").value)); $("codeIn").value = ""; renderTop(); };
 $("codeIn").addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") $("codeBtn").onclick(); });
@@ -2368,7 +2525,7 @@ function drawBoats(bt) {
     const [x, y] = toScreen(bo.x, bo.y), bob = Math.sin(bt.frame / 10 + bo.tx) * 2;
     ctx.font = `${tile * 1.3}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🚢", x, y + bob);
     ctx.fillStyle = "#2d3436"; ctx.fillRect(x - tile * 0.5, y - tile * 0.8, tile, 4); ctx.fillStyle = "#e17055"; ctx.fillRect(x - tile * 0.5, y - tile * 0.8, tile * bo.hp / bo.maxHp, 4);
-    const evb = eventNow(); if (evb) stamp(evb.id === "halloween" ? "👻" : "🎅", x, y - tile * 0.9 + bob, tile * 0.7);   // 🎃 🎄 themed raider boats
+    const evb = eventNow(); if (evb) stamp(evb.boat, x, y - tile * 0.9 + bob, tile * 0.7);   // 🎃 🎄 themed raider boats
     if (!bo.landed) { ctx.font = `bold ${tile * 0.35}px Nunito, sans-serif`; ctx.fillStyle = "#fff"; ctx.fillText("🏴‍☠️ " + bo.party.length, x, y + tile * 0.75); }
   }
 }
@@ -2407,9 +2564,13 @@ function tapPalm(sx, sy) {   // → true if you tapped the bot tree
   try { window.ArcadeShop && ArcadeShop.foundBot && ArcadeShop.foundBot("palmbot"); } catch (e) {}
   return true;
 }
+// 🛒 Arcade shop background (Backgrounds tab): its sky and horizon colours become the sea all around
+// the island. null = the island theme's own sea.
+function arcadeBg() { try { return window.ArcadeShop && ArcadeShop.bgSkin ? ArcadeShop.bgSkin() : null; } catch (e) { return null; } }
 function drawIsland(t, list, time, opts) {
   const W = innerWidth, H = innerHeight, TH_ = THEMES[(opts && opts.theme) || "tropical"] || THEMES.tropical;
-  const sea = ctx.createLinearGradient(0, 0, 0, H); sea.addColorStop(0, TH_.sea[0]); sea.addColorStop(1, TH_.sea[1]);
+  const BG_ = arcadeBg(), seaC = BG_ ? [BG_.sky, BG_.fog || BG_.sky] : TH_.sea;
+  const sea = ctx.createLinearGradient(0, 0, 0, H); sea.addColorStop(0, seaC[0]); sea.addColorStop(1, seaC[1]);
   if (!(opts && opts.noSea)) { ctx.fillStyle = sea; ctx.fillRect(0, 0, W, H); }
   ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 2;
   if (!(opts && opts.noSea)) for (let i = 0; i < 14; i++) { const y = (i * 70 + time * 12) % (H + 40) - 20; ctx.beginPath(); for (let x = 0; x <= W; x += 20) ctx.lineTo(x, y + Math.sin(x / 40 + time + i) * 4); ctx.stroke(); }
@@ -2511,11 +2672,13 @@ function frame(now) {
     }
     drawBoats(bt);                                // 🚢
     ctx.font = `${tile * 0.6}px serif`;
+    const cosmicOn = cosmicArmorOn();
     for (const tr of bt.troops) {
       if (tr.hp <= 0) continue;
       const [sx, sy] = toScreen(tr.x, tr.y);
       ctx.fillStyle = tr.stunUntil > bt.frame ? "rgba(253,203,110,0.95)" : tr.burnLeft > 0 ? "rgba(255,121,63,0.9)" : tr.poisonLeft > 0 ? "rgba(68,189,50,0.85)" : tr.slowUntil > bt.frame ? "rgba(194,54,22,0.6)" : tr.rageUntil > bt.frame ? "rgba(232,65,24,0.85)" : "rgba(255,255,255,0.85)";
       ctx.beginPath(); ctx.arc(sx, sy, tile * 0.3, 0, Math.PI * 2); ctx.fill();
+      if (cosmicOn && !tr.raider) drawCosmicArmor(sx, sy, time);   // 🌠
       stamp(T[tr.kind].emoji, sx, sy, tile * 0.6);
       ctx.fillStyle = "#c0392b"; ctx.fillRect(sx - tile * 0.3, sy - tile * 0.45, tile * 0.6, 3); ctx.fillStyle = "#2ecc71"; ctx.fillRect(sx - tile * 0.3, sy - tile * 0.45, tile * 0.6 * Math.max(0, tr.hp) / tr.maxHp, 3);
     }
@@ -2528,12 +2691,14 @@ function frame(now) {
     }
     for (const m of (bt.mobs || []).concat(bt.homeMobs || [])) {   // 🐺 the island's defenders (red outline: theirs, green: yours)
       if (m.hp <= 0) continue;
-      const [mx, my0] = toScreen(m.x, m.y), M = mobDef(m), rr = tile * (M.big ? 0.45 : M.small ? 0.2 : 0.3);
+      const [mx, my0] = toScreen(m.x, m.y), M = mobDef(m), rr = tile * (M.bossMob ? 0.8 : M.big ? 0.45 : M.small ? 0.2 : 0.3);
       if (M.flying) { ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(mx, my0 + tile * 0.3, rr, rr * 0.4, 0, 0, Math.PI * 2); ctx.fill(); }
       const my = M.flying ? my0 - tile * 0.35 : my0;   // 🦅 drawn up in the air, its shadow below
       ctx.fillStyle = m.frozenUntil > bt.frame ? "rgba(116,185,255,0.9)" : M.ring; ctx.beginPath(); ctx.arc(mx, my, rr, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = m.ally || m.mine ? "#2ecc71" : "#ff4757"; ctx.lineWidth = m.ally ? 3 : 2; ctx.stroke();   // 🛡️ your own troops: green
+      if (cosmicOn && m.ally) drawCosmicArmor(mx, my, time);   // 🌠 (your troops defending your island)
       stamp(M.emoji, mx, my, rr * 1.8);
+      if (M.bossMob) { ctx.font = `bold ${Math.max(11, tile * 0.34)}px Nunito, sans-serif`; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.strokeText(M.name, mx, my + rr + tile * 0.3); ctx.fillText(M.name, mx, my + rr + tile * 0.3); }
       if (M.golem && m.kind !== "golem") stamp("🗿", mx + rr * 0.6, my + rr * 0.55, rr * 0.9);   // an elemental golem
       ctx.fillStyle = "#2d3436"; ctx.fillRect(mx - tile * 0.3, my - tile * 0.45, tile * 0.6, 3); ctx.fillStyle = "#ff4757"; ctx.fillRect(mx - tile * 0.3, my - tile * 0.45, tile * 0.6 * Math.max(0, m.hp) / m.maxHp, 3);
     }
@@ -2562,6 +2727,7 @@ function frame(now) {
     ctx.fillText(bt.opts.defense ? (bt.bridge ? `😠 ${bt.opts.revenge} is coming over the bridge! Tap your island to send out your troops.` : "🚢 Raider boats! Tap your island to send out your troops — your towers shoot the boats too.") : bt.selected && bt.selected.startsWith("ab:") ? `${AB[bt.selected.slice(3)].emoji} Tap anywhere to cast ${AB[bt.selected.slice(3)].name}` : `⚔️ ${bt.island.name}${bt.foes ? " is fighting back!" : ""} — tap YOUR island (left) to send your ${bt.selected ? T[bt.selected].name.toLowerCase() + "s" : "troops"} over the bridge 🌉`, innerWidth / 2, 74);
   } else {
     drawIsland(th(), S.buildings, time, { home: true, theme: myTheme() });   // (🎃 🎄 an event dresses up your island)   // 🌟 your island takes on your newest Prestige map
+    drawSeasonHome(time);   // 🌷 the door on the beach, and the boss out at sea
     drawHomeDefenders(time);   // 🐺 your animals by their Barracks, 🗿 your golems by the Town Hall
     if (placing || moving) { ctx.font = "bold 16px Nunito, sans-serif"; ctx.fillStyle = "#fff"; ctx.textAlign = "center"; const k = placing || moving.type; ctx.fillText(`${placing ? "Placing" : "Moving"}: ${B[k].emoji} ${B[k].name} — tap an empty green spot`, innerWidth / 2, 104); }
   }
@@ -2608,7 +2774,7 @@ cv.addEventListener("click", (e) => {
     return;
   }
   if (battle) return;
-  if (!moving && !placing && tapPalm(e.clientX, e.clientY)) return;
+  if (!moving && !placing && (tapPalm(e.clientX, e.clientY) || tapSeason(e.clientX, e.clientY))) return;
   if (moving) {
     const err = moveBuilding(moving, x, y);
     if (err && !isLand(x, y)) { moving = null; toast("Move cancelled"); return; }

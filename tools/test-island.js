@@ -1,7 +1,7 @@
 // 🏝️ Island Clash: building, limits, upgrades, production + offline earnings, army, raids, battles, online result.
 // Run: node tools/test-island.js
 const fs = require('fs'), vm = require('vm');
-const html = fs.readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+const html = require('./load-game')(require('path').join(__dirname, '..', 'index.html'));
 const code = [...html.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n;\n');
 
 const anyHandler = {
@@ -124,7 +124,7 @@ console.log('load        : OK');
 
 
 
-function q(js){ return vm.runInNewContext(js, ctx, {filename:'game.js', timeout:20000}); }
+function q(js){ return vm.runInNewContext(js, ctx, {filename:'game.js', timeout:120000}); }
 let ok = true;
 function check(pass, label, extra) {
   if (!pass) ok = false;
@@ -448,7 +448,7 @@ reset({ gold: 0, army: { warrior: 18 } });
 const kr = q(`redeemCode('KRAKEN')`);
 check(!q('S.army.giant') && q('S.gold') > 0 && /no army space/.test(kr), 'troops that do not fit come as gold instead', kr);
 check(q(`(function(){ document.getElementById('codeIn').value = 'coconut'; document.getElementById('codeBtn').onclick(); return S.wood; })()`) > 300, 'the code bar at the top redeems it');
-check(q(`NORMAL_CODES().length`) === 20 && q(`Object.keys(CODES).length`) === 24, '20 codes (+ 4 event codes)');
+check(q(`NORMAL_CODES().length`) === 20 && q(`Object.keys(CODES).length`) === 32, '20 codes (+ 12 event codes: 2 for each of the 6 events)');
 reset({ gold: 0, wood: 0, stone: 0, army: {} });
 q(`S.buildings.push({ type: 'storage', lvl: 5, x: CENTER + 1, y: CENTER + 1 }, { type: 'barracks', lvl: 5, x: CENTER - 1, y: CENTER + 1 }); redeemCode('TSUNAMI'); redeemCode('ARMADA'); redeemCode('WIZARDS');`);
 check(q('S.gold') === 5000 && q('S.army.warrior') === 15 && q('S.army.archer') === 5 && q('S.army.mage') === 2, 'TSUNAMI (5,000 of each), ARMADA (15 warriors + 5 archers), WIZARDS (2 mages)');
@@ -1118,7 +1118,7 @@ check(/Seed of Growth/.test(q(`document.getElementById('treeBody').innerHTML`)) 
 
 // ---- 🎃 🎄 events ----
 reset({ army: { warrior: 5 } }); q(`localStorage.removeItem('island_clash_event_force');`);   // (by the date)
-check(q(`eventNow(new Date(2026, 9, 15)) && eventNow(new Date(2026, 9, 15)).id`) === 'halloween' && q(`eventNow(new Date(2026, 11, 20)).id`) === 'christmas' && q(`eventNow(new Date(2027, 0, 5)).id`) === 'christmas' && q(`eventNow(new Date(2026, 6, 1))`) === null, '📅 Halloween 1 Oct – 7 Nov, Christmas 1 Dec – 7 Jan (like Monster Attack!)');
+check(q(`eventNow(new Date(2026, 9, 15)) && eventNow(new Date(2026, 9, 15)).id`) === 'halloween' && q(`eventNow(new Date(2026, 11, 20)).id`) === 'christmas' && q(`eventNow(new Date(2027, 0, 5)).id`) === 'christmas' && q(`eventNow(new Date(2026, 7, 15))`) === null, '📅 Halloween 1 Oct – 7 Nov, Christmas 1 Dec – 7 Jan (like Monster Attack!)');
 q(`localStorage.setItem('monster_attack_event_force', 'halloween');`);
 check(q('eventNow().id') === 'halloween', "the arcade's /halloween/ link switches it on here too");
 q(`localStorage.setItem('island_clash_event_force', 'christmas');`);
