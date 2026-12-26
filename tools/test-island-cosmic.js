@@ -148,5 +148,14 @@ check(!q(`cosmicArmorOn()`), 'no armour before all 5');
 check(q(`go(4, 3)`) === 5 && q(`ArcadeShop.load().owned.join()`) === 'ic-cosmic,hero-cosmic' && q(`cosmicArmorOn()`), 'all 5: the badge and the armour');
 check(q(`(function(){ doRebirth(true); return cosmicDone(); })()`) === 5 && q(`(function(){ doReset(true); return cosmicDone(); })()`) === 5, 'a rebirth or reset keeps them');
 check(q(`(function(){ S.army = { warrior: 3 }; startCosmic(0); battle.troops.push({ kind: 'warrior', x: 2, y: 2, hp: 9, maxHp: 9, dmg: 1, cd: 0, stage: 0 }); drawCosmicArmor(50, 50, 1); battle = null; return true; })()`), 'the armour draws');
+// 🔱 Ocean Guardian: the second skin (shop, or dropped by the Star King and the event boss island)
+q(`ArcadeShop.drops = 0; ArcadeShop.bossDrop = id => { ArcadeShop.drops++; return 'DROP ' + id; }; ArcadeShop.load().on = 'hero-ocean';`);
+check(q(`troopArmor() === drawOceanArmor`) && q(`(function(){ ArcadeShop.load().on = 'hero-cosmic'; return troopArmor() === drawCosmicArmor; })()`) && q(`(function(){ ArcadeShop.load().on = null; return troopArmor() === null; })()`), 'the troops wear the skin that is on');
+check(q(`(function(){ for (var t = 0; t < 5; t += 0.3) drawOceanArmor(50, 50, t); return true; })()`), 'the ocean armour draws');
+q(`S.cosmic = 5`); q(`go(0, 1)`); check(q(`ArcadeShop.drops`) === 0, 'the other challenges drop nothing');
+q(`go(4, 0)`); check(q(`ArcadeShop.drops`) === 0, 'losing to the Star King drops nothing');
+q(`go(4, 3)`); check(q(`ArcadeShop.drops`) === 1, 'beating the Star King does, even the second time');
+q(`EVENTS.christmas && localStorage.setItem('island_clash_event_force', 'christmas')`);
+check(q(`(function(){ S.army = { warrior: 20 }; var e = startEventBoss(); if (e) return e; battle.blds.forEach(b => { b.hp = 0; }); endBattle(); battle = null; return ArcadeShop.drops; })()`) === 2, 'and so does the event boss island');
 console.log('\n' + (ok ? 'ISLAND COSMIC PASS' : 'ISLAND COSMIC FAIL'));
 process.exit(ok ? 0 : 1);

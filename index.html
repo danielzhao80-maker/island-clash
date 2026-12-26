@@ -846,7 +846,7 @@ function renderShop() {
       <div class="d">${all ? "You won them all! Your troops can wear the armour: turn it on or off in 🦸 Skins → Hero Skins." : "Win 5 space challenges to get the 🌠 Cosmic Warrior badge and glowing armour for your troops. You use your own army, like in a raid."}</div>
       <div class="grid" style="margin-top:8px">${COSMIC.map((c, i) => `<div class="card" style="${i > done ? "opacity:.5" : ""}"><div class="e">${i > done ? "🔒" : c.emoji}</div><div class="n">${i + 1}. ${c.name}</div><div class="d">${c.rule}</div>
         ${i > done ? "" : `<button class="small ${i < done ? "" : "red"}" data-cosmic="${i}">${i < done ? "✅ Again" : "Fight!"}</button>`}</div>`).join("")}</div></div>
-    ${window.ArcadeShop ? `<div class="card" style="text-align:left;margin-top:10px"><div class="n">🦸 Skins, ⚡ Abilities and 🪙 Gold</div><div class="d">The arcade shop: spend your play coins.</div><button class="small green" id="arcShop">Open</button></div>` : ""}`;
+    ${window.ArcadeShop ? `<div class="card" style="text-align:left;margin-top:10px"><div class="n">🦸 Skins, ⚡ Abilities and 🪙 Gold</div><div class="d">The arcade shop: spend your play coins. 🔱 The Ocean Guardian skin is in Hero Skins. You can also win it from the event boss island or 👑 the Star King!</div><button class="small green" id="arcShop">Open</button></div>` : ""}`;
   $("shopBody").querySelectorAll("[data-cosmic]").forEach((b) => (b.onclick = () => { const e = startCosmic(+b.dataset.cosmic); if (e) toast(e); }));
   const a = $("arcShop"); if (a) a.onclick = () => { hidePanels(); ArcadeShop.open(); };
 }
@@ -863,6 +863,25 @@ function drawCosmicArmor(sx, sy, time) {
   RUNES.forEach((q, i) => { const a = time * 0.9 + i * Math.PI / 2; ctx.fillText(q, sx + Math.cos(a) * r, sy + Math.sin(a) * r); });
   ctx.restore();
 }
+// 🔱 OCEAN GUARDIAN: the second skin for your troops. Buy it in the arcade shop, or win it from a boss (the event boss
+// island or 👑 the Star King). A shell of sea-green scales, coral fins, a wave that rolls round it and bubbles.
+function drawOceanArmor(sx, sy, time) {
+  const r = tile * 0.36;
+  ctx.save(); ctx.lineCap = "round";
+  ctx.fillStyle = "#ff8a73"; ctx.strokeStyle = "#fff0e8"; ctx.lineWidth = 1.2;
+  for (const k of [-1, 1]) { const w = Math.sin(time * 4 + sx) * r * 0.12; ctx.beginPath(); ctx.moveTo(sx + k * r * 0.8, sy - r * 0.55); ctx.quadraticCurveTo(sx + k * r * 1.9, sy - r * 0.6 + w, sx + k * r * 1.65, sy + r * 0.35 + w); ctx.quadraticCurveTo(sx + k * r * 1.2, sy + r * 0.05, sx + k * r * 0.8, sy + r * 0.35); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // fins
+  ctx.strokeStyle = "#063b63"; ctx.lineWidth = r * 0.44; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#1fc7c1"; ctx.lineWidth = r * 0.3; ctx.setLineDash([r * 0.34, r * 0.12]); ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);   // scales
+  ctx.strokeStyle = "#d9fffa"; ctx.lineWidth = 1.8; ctx.beginPath();
+  for (let i = 0; i <= 36; i++) { const a = i / 36 * Math.PI * 2, q = r * (1.24 + 0.07 * Math.sin(a * 6 + time * 5)); ctx[i ? "lineTo" : "moveTo"](sx + Math.cos(a) * q, sy + Math.sin(a) * q); }
+  ctx.stroke();   // the wave
+  ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1;
+  for (let i = 0; i < 3; i++) { const p = (time * 0.6 + i / 3 + (sx % 7) / 7) % 1; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.arc(sx + Math.sin(p * 7 + i * 2) * r * 0.7, sy - r * (0.6 + p * 1.7), r * (0.1 + 0.05 * i), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }   // bubbles
+  ctx.restore();
+}
+const oceanArmorOn = () => { try { return !!(window.ArcadeShop && ArcadeShop.heroSkin && ArcadeShop.heroSkin("island") === "hero-ocean"); } catch (e) { return false; } };
+const troopArmor = () => (cosmicArmorOn() ? drawCosmicArmor : oceanArmorOn() ? drawOceanArmor : null);   // the skin your troops wear
+const bossSkinDrop = () => { try { const t = window.ArcadeShop && ArcadeShop.bossDrop ? ArcadeShop.bossDrop("hero-ocean") : ""; return t ? " " + t : ""; } catch (e) { return ""; } };
 function startPrestige() { const why = prestigeBlock(); if (why) return why; return startBattle(prestigeIsland(prest() + 1), { prestige: prest() + 1 }); }
 function startRankUp() {
   if (rank() >= MAX_TH) return "🎖️ You are at the top rank!";
@@ -1573,6 +1592,7 @@ function endBattle(forced) {
       const fresh = badgesOf().filter((b) => !had.includes(b)); if (fresh.length) text += ` 🏅 NEW BADGE: ${fresh.join(", ")}!`;
       title = `${ev.emoji} You beat ${ev.boss}!`; text += addEventCur(first ? 40 + 10 * stars : 5 * stars, first ? "(today's boss bonus!)" : "") + ` · 🏆 +${10 + stars * 5}`; S.trophies += 10 + stars * 5;
       text += seasonBossPrize(ev, first);   // 🌸 ☀️ 🍂
+      text += bossSkinDrop();   // 🔱
     } else { title = `${ev.emoji} ${ev.boss} was too strong`; text += " Try again — bring more troops!"; }
   } else if (bt.opts.cosmic !== undefined) {   // 🌠 a Cosmic Warrior challenge
     if (bt.starAt === undefined && stars > 0) bt.starAt = bt.frame;
@@ -1582,6 +1602,7 @@ function endBattle(forced) {
       title = `🌠 ${COSMIC[i].name} — WON!`;
       if (first) { S.cosmic = i + 1; S.trophies += 15; text += " 🏆 +15."; }
       if (cosmicDone() >= COSMIC.length) { if (first) { title = "🌠 YOU ARE A COSMIC WARRIOR!"; text += " All 5 challenges beaten: the badge and the armour for your troops are yours!"; } giveCosmicPrize(); }
+      if (i === COSMIC.length - 1) text += bossSkinDrop();   // 🔱 (the Star King drops it too, every time you beat him)
       else if (first) text += ` Next: ${COSMIC[i + 1].emoji} ${COSMIC[i + 1].name} (🛒 Shop).`;
     }
   } else if (bt.opts.prestige) {   // 🌟 the trial: ⭐⭐ = the next Prestige
@@ -2672,13 +2693,13 @@ function frame(now) {
     }
     drawBoats(bt);                                // 🚢
     ctx.font = `${tile * 0.6}px serif`;
-    const cosmicOn = cosmicArmorOn();
+    const armor = troopArmor();   // 🌠 🔱
     for (const tr of bt.troops) {
       if (tr.hp <= 0) continue;
       const [sx, sy] = toScreen(tr.x, tr.y);
       ctx.fillStyle = tr.stunUntil > bt.frame ? "rgba(253,203,110,0.95)" : tr.burnLeft > 0 ? "rgba(255,121,63,0.9)" : tr.poisonLeft > 0 ? "rgba(68,189,50,0.85)" : tr.slowUntil > bt.frame ? "rgba(194,54,22,0.6)" : tr.rageUntil > bt.frame ? "rgba(232,65,24,0.85)" : "rgba(255,255,255,0.85)";
       ctx.beginPath(); ctx.arc(sx, sy, tile * 0.3, 0, Math.PI * 2); ctx.fill();
-      if (cosmicOn && !tr.raider) drawCosmicArmor(sx, sy, time);   // 🌠
+      if (armor && !tr.raider) armor(sx, sy, time);   // 🌠 🔱
       stamp(T[tr.kind].emoji, sx, sy, tile * 0.6);
       ctx.fillStyle = "#c0392b"; ctx.fillRect(sx - tile * 0.3, sy - tile * 0.45, tile * 0.6, 3); ctx.fillStyle = "#2ecc71"; ctx.fillRect(sx - tile * 0.3, sy - tile * 0.45, tile * 0.6 * Math.max(0, tr.hp) / tr.maxHp, 3);
     }
@@ -2696,7 +2717,7 @@ function frame(now) {
       const my = M.flying ? my0 - tile * 0.35 : my0;   // 🦅 drawn up in the air, its shadow below
       ctx.fillStyle = m.frozenUntil > bt.frame ? "rgba(116,185,255,0.9)" : M.ring; ctx.beginPath(); ctx.arc(mx, my, rr, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = m.ally || m.mine ? "#2ecc71" : "#ff4757"; ctx.lineWidth = m.ally ? 3 : 2; ctx.stroke();   // 🛡️ your own troops: green
-      if (cosmicOn && m.ally) drawCosmicArmor(mx, my, time);   // 🌠 (your troops defending your island)
+      if (armor && m.ally) armor(mx, my, time);   // 🌠 (your troops defending your island)
       stamp(M.emoji, mx, my, rr * 1.8);
       if (M.bossMob) { ctx.font = `bold ${Math.max(11, tile * 0.34)}px Nunito, sans-serif`; ctx.fillStyle = "#fff"; ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.strokeText(M.name, mx, my + rr + tile * 0.3); ctx.fillText(M.name, mx, my + rr + tile * 0.3); }
       if (M.golem && m.kind !== "golem") stamp("🗿", mx + rr * 0.6, my + rr * 0.55, rr * 0.9);   // an elemental golem
